@@ -43,6 +43,36 @@ fixing one alone moved graphene's 48 THz modes by 1.24e-6 THz.
 Scope extended to the 110 decimal literals of `data Atom_mass`, which get a `d0` exponent too.
 Criteria 1–3 above stay as declared, unchanged.
 
+## Attempt 2 (2026-12-06): acceptance not met
+
+With `d0` on the three parameters and the 110 masses:
+
+- Cross-check: slab 5.0e-9 THz (met); bulk 3.6e-7 THz (not met). The bulk maximum sits at Γ only,
+  on the three acoustic branches, whose eigenvalues are zero up to rounding (about 1e-16): the
+  square root turns that noise into about 1e-7 THz in TPHONON and in the reference alike. Away from
+  Γ the bulk error is at most 3.6e-9 THz. The 4.1e-7 THz that started this change was the same Γ
+  artefact; the constants' own effect is about 1e-7 THz at 27 THz, because the errors of
+  `VaspToTHz` (−1.7e-8) and of the mass (+1.3e-8) largely cancel.
+- Regression: `graphene_m12/surfe.dat` max |Δ| = 1.74e-4 in ln DOS against a 1e-4 tolerance. This
+  map is taken at the Dirac-point frequency with η = 1e-4 (about 1.6e-3 THz), where ln DOS is steep:
+  the fix's frequency shift of order 1e-6 THz is amplified.
+
+Conclusion: the frequency comparison was ill-conditioned at ω = 0 (a defect of the test), and the
+frozen fixtures inherit the single-precision constants, so a deliberate correction of them cannot
+stay inside portability tolerances everywhere.
+
+## Acceptance, protocol 3, declared before attempt 3 (2026-12-06)
+
+1. **Cross-check metric.** `test_sc_bulk_bands` and `test_sc_slab` compare eigenvalues
+   λ = ω|ω| (THz²), sorted per k point, with atol 2e-6 THz²; this metric has no square-root
+   amplification at ω = 0. The revised tests must fail on v4.0.0 (constants single precision;
+   expected λ error ≈ 0.7e-8 relative, about 5e-6 THz² at 27 THz) and pass with the fix.
+2. **Fixtures.** The frozen fixtures are regenerated from the fixed code in a commit of their own;
+   the change file records, per file, max |new − old|. Declared bounds on that change: frequencies
+   (`bands.dat`, `xpt.dat` columns in THz, `surfband.dat`) at most 5e-8 relative to the largest
+   frequency; WCC at most 1e-5. DOS and ln-DOS changes are reported without a bound.
+3. **Full suite** passes after the regeneration; invariants unchanged in outcome.
+
 ## Results
 
 (filled in after the checks)
