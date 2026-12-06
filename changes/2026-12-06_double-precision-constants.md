@@ -24,6 +24,25 @@ not a value that enters a result.
    THz on frequencies; achieved values reported. The fixtures are not regenerated.
 3. **Invariants** unchanged in outcome (acoustic sum rule, Berry phase π at the graphene K point).
 
+## Attempt 1 (2026-12-06): acceptance not met
+
+With `d0` on `pi`, `VaspToTHz` and `VaspToCm` only:
+
+- Cross-check: bulk 4.1e-7 THz (unchanged), slab 3.6e-7 THz. Criterion 1 not met.
+- Regression: `graphene_m1/bands.dat` max |Δ| = 1.24e-6 THz against a 1e-6 tolerance. Criterion 2
+  not met.
+
+Diagnosis: the remaining deviation from the analytic bands is a constant relative +1.334e-8 at
+every k point, which equals √(12.011 / float32(12.011)) − 1: the built-in mass table
+(`data Atom_mass` in `src/chemical.f90`) is also written with single-precision literals. In
+`v3.2.0` its error (+1.3e-8 on frequencies) and that of `VaspToTHz` (−1.7e-8) largely cancel, so
+fixing one alone moved graphene's 48 THz modes by 1.24e-6 THz.
+
+## Acceptance, revised before attempt 2 (2026-12-06)
+
+Scope extended to the 110 decimal literals of `data Atom_mass`, which get a `d0` exponent too.
+Criteria 1–3 above stay as declared, unchanged.
+
 ## Results
 
 (filled in after the checks)
