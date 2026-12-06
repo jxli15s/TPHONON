@@ -1,0 +1,36 @@
+# Changelog
+
+Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the change records in
+`changes/` that hold the evidence.
+
+## Unreleased
+
+### Changed
+
+- Renamed Xphonon to TPHONON: the executable is `TPHONON` (was `xphonon3.2`), and the startup banner
+  says so.
+- Library layout: sources in `src/`, out-of-source build in `build/`, explicit module dependencies,
+  `SDKROOT` set automatically on macOS. `make` no longer copies the executable to `~/bin`; use
+  `make install`. See `changes/2026-12-06_library-layout.md`.
+
+### Removed
+
+Uncompiled legacy files, all still readable with `git show v3.2.0:<file>`:
+
+- older versions: `band0.f90`, `berry_old.f90`, `chirality_old.f90`, `mainN.f90`, `main10.f90`;
+- byte-identical duplicates: `BerryCurvature.f90` (= `berry.f90`), `density-bac.f90`
+  (= `density.f90`);
+- unfinished drafts never linked into the executable: `BerryPhase.f90` (Berry phase on a closed
+  loop), `chern.f90` (Chern number from rotation eigenvalues), `wanniercenter.f90` (2D Wannier
+  centres versus ky), `nodal.f90` (nodal-line tracing), `rotation.f90` (rotation-eigenvalue main
+  program);
+- `README` (its one line, "to do ... mode 18", is covered in `docs/implementation/usage.md`).
+
+### Transitional compatibility
+
+None. No code calls a path inside this repository; `~/bin/xphonon3.2` is left untouched.
+
+## v3.2.0 — 2026-12-06
+
+Legacy Xphonon 3.2, imported as found (byte-identical to `/Volumes/T9/work/code/dai/tphonon`).
+Baseline for all later comparisons. Known defect: the mode 9 slab matrix is written out of bounds.

@@ -8,3 +8,4 @@
 /playground/
 /validation/*/runs/
 .DS_Store
+.*.swp

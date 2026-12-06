@@ -1,63 +1,67 @@
-SUFFIX = .f90
+# TPHONON build. `make` builds build/TPHONON; `make install` copies it to $(PREFIX)/bin;
+# `make test` runs the full test suite; `make clean` removes build/.
 
-FC     = gfortran
-FFLAGS = -O2
-DEBUG = -DDEBUG
+ifeq ($(origin FC),default)
+  FC := gfortran
+endif
+FFLAGS ?= -O2
+LIBS   ?= -llapack -lblas
+PREFIX ?= $(HOME)
+PYTHON ?= python3
 
-BLAS   = -lblas
-LAPACK = -llapack
-LIBS   = $(LAPACK) $(BLAS)
+SRC   := src
+BUILD := build
+EXE   := $(BUILD)/TPHONON
 
-SOURCE = const.o
-SOURCE += utilities.o
-SOURCE += chemical.o
-SOURCE += vector.o
-SOURCE += solver.o
-SOURCE += algebra.o
-SOURCE += pal.o
+# Homebrew gfortran on macOS finds libSystem and LAPACK only through the SDK.
+ifeq ($(shell uname -s),Darwin)
+  SDKROOT ?= $(shell xcrun --show-sdk-path 2>/dev/null)
+  export SDKROOT
+endif
 
-SOURCE += green.o
-SOURCE += fc.o
-SOURCE += kpt.o
+MODULES := const utilities chemical vector solver algebra pal green fc kpt \
+           poscar bz setup dynmat surf band berry density chirality
+OBJS    := $(MODULES:%=$(BUILD)/%.o) $(BUILD)/main.o
 
-SOURCE += poscar.o
-SOURCE += bz.o
+.PHONY: all install test clean
 
-SOURCE += setup.o
+all: $(EXE)
 
-SOURCE += dynmat.o
-SOURCE += surf.o
-SOURCE += band.o
+$(EXE): $(OBJS)
+	$(FC) $(FFLAGS) -o $@ $^ $(LIBS)
 
-SOURCE += berry.o
-SOURCE += density.o
-#SOURCE += chern.o
-#SOURCE += wanniercenter.o
+$(BUILD)/%.o: $(SRC)/%.f90 | $(BUILD)
+	$(FC) $(FFLAGS) -J$(BUILD) -c $< -o $@
 
-SOURCE += chirality.o
+$(BUILD):
+	mkdir -p $@
 
-TPHONON: $(SOURCE) main.o
-	@$(FC) $(FFLAGS) -o $@ $^ $(LIBS)
-	@echo "Linking ..."
-	@echo "Executable is $@"
-	@cp $@ ~/bin/.
+install: $(EXE)
+	install -d $(PREFIX)/bin
+	install -m 755 $(EXE) $(PREFIX)/bin/TPHONON
 
-
-charge: $(SOURCE) charge.o
-	@$(FC) $(FFLAGS) -o $@ $^ $(LIBS)
-	@echo "Linking ..."
-	@echo "Executable is $@"
-
-debug: $(SOURCE) main.o
-	@$(FC) $(FFLAGS) -o $@ $^ $(LIBS) $(DEBUG)
-	@echo "Linking ..."
-	@echo "Executable is $@"
-
-%.o:%$(SUFFIX)
-	@$(FC) $(FFLAGS) -c $<
-	@echo "Compiling $^ ..."
+test: $(EXE)
+	$(PYTHON) tests/run_tests.py --exe $(EXE)
 
 clean:
-	rm -f *.o *.mod; touch *$(SUFFIX)
+	rm -rf $(BUILD)
 
-
+# Module dependencies, from the `use` statements in src/.
+$(BUILD)/utilities.o: $(BUILD)/const.o
+$(BUILD)/green.o:     $(BUILD)/vector.o
+$(BUILD)/fc.o:        $(BUILD)/utilities.o
+$(BUILD)/kpt.o:       $(BUILD)/const.o $(BUILD)/utilities.o $(BUILD)/vector.o
+$(BUILD)/poscar.o:    $(BUILD)/chemical.o $(BUILD)/const.o $(BUILD)/utilities.o $(BUILD)/vector.o
+$(BUILD)/bz.o:        $(BUILD)/algebra.o $(BUILD)/const.o $(BUILD)/poscar.o $(BUILD)/vector.o
+$(BUILD)/dynmat.o:    $(BUILD)/const.o $(BUILD)/poscar.o $(BUILD)/vector.o
+$(BUILD)/surf.o:      $(BUILD)/poscar.o $(BUILD)/vector.o
+$(BUILD)/band.o:      $(BUILD)/const.o $(BUILD)/dynmat.o $(BUILD)/kpt.o $(BUILD)/poscar.o
+$(BUILD)/berry.o:     $(BUILD)/algebra.o $(BUILD)/const.o $(BUILD)/dynmat.o $(BUILD)/kpt.o \
+                      $(BUILD)/poscar.o $(BUILD)/vector.o
+$(BUILD)/density.o:   $(BUILD)/const.o $(BUILD)/dynmat.o $(BUILD)/green.o $(BUILD)/poscar.o \
+                      $(BUILD)/utilities.o
+$(BUILD)/chirality.o: $(BUILD)/algebra.o $(BUILD)/const.o $(BUILD)/dynmat.o $(BUILD)/kpt.o \
+                      $(BUILD)/poscar.o $(BUILD)/vector.o
+$(BUILD)/main.o:      $(BUILD)/band.o $(BUILD)/berry.o $(BUILD)/bz.o $(BUILD)/chirality.o \
+                      $(BUILD)/const.o $(BUILD)/density.o $(BUILD)/fc.o $(BUILD)/kpt.o \
+                      $(BUILD)/poscar.o $(BUILD)/surf.o $(BUILD)/utilities.o $(BUILD)/vector.o
