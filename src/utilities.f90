@@ -33,7 +33,7 @@ end subroutine
 !
 subroutine sayHi
 write(*,"(a)") "*****************************************************"
-write(*,"(a)") "             Welcome to TPHONON v3.2"
+write(*,"(a)") "             Welcome to TPHONON v4.0.0"
 write(*,"(a)") "               Jiangxu Li & Qing Xie Aug 22, 2019"
 write(*,"(a)") " /Users/qingxie/Computer/Methods/Phonons/src/v3.2"
 write(*,"(a)") "*****************************************************"
