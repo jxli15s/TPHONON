@@ -278,15 +278,7 @@ function MM_C(n, M1, M2) result( ans )
 integer, intent(in) :: n
 complex*16, intent(in) :: M1(n,n), M2(n,n)
 complex*16 :: ans(n,n)
-integer i, j, k
-do j = 1, n
-do i = 1, n
-ans(i,j) = 0.0
-do k = 1, n
-ans(i,j) = ans(i,j) + M1(i,k) * M2(k,j)
-enddo
-enddo
-enddo
+call zgemm('N', 'N', n, n, n, (1.d0,0.d0), M1, n, M2, n, (0.d0,0.d0), ans, n)
 return
 end function
 
