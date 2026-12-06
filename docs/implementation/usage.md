@@ -31,8 +31,8 @@ and its known limitations.
 | 5 | local bands around a crossing: xy/yz/zx planes (31×31), three lines (1001 points), a 3D grid (20³); window ±r/2 | `xpt.dat`; radius r | `Ref{xy,yz,zx}.dat`, `band{xy,yz,zx}.dat`, `plotbandplane.gnu`, `plotcontour.gnu`, `bandline.dat`, `plotbandline.gnu`, `band1.dat`, `band2.dat`, `gap.dat` |
 | 6 | as 5, centred at crossing + Qi (planes 41×41, lines 100 points, no 3D grid) | `xpt.dat`, `qpt.dat`; r | as 5 without the 3D files |
 | 7 | 1D bands from Q0−Qi to Q0+2Qi (201 points), bands iband and iband+1 only | `xpt.dat`, `qpt.dat` | `bandij.dat`, `plotbandij.gnu` |
-| 8 | surface and bulk DOS along a surface path (Lopez Sancho surface Green's function) | `SURFACE`, `KPATH2D`, `surf.in`; left/right surface | `surf.dat` (x, ω, ln ρ_surf, ln ρ_bulk, ρ_surf−ρ_bulk), `plotsurf.gnu`, `lmode.dat`, `plotpath.gnu` |
-| 9 | slab bands (wrong before v4.0.0, see Known limitations) | `SURFACE`, `KPATH2D`; left/right surface; number of layers | `surfband.dat`, `plotsurfband.gnu` |
+| 8 | surface and bulk DOS along a surface path (Lopez Sancho surface Green's function, principal layers; see Conventions) | `SURFACE`, `KPATH2D`, `surf.in`; left/right surface | `surf.dat` (x, ω, ln ρ_surf, ln ρ_bulk, ρ_surf−ρ_bulk), `plotsurf.gnu`, `lmode.dat`, `plotpath.gnu` |
+| 9 | slab bands of `nlayer` unit layers (see Known limitations for versions before v4.1.0) | `SURFACE`, `KPATH2D`; left/right surface; number of unit layers | `surfband.dat`, `plotsurfband.gnu` |
 | 10 | projection of a crossing onto the surface BZ | `SURFACE`, `xpt.dat` | screen, `wp.dat` |
 | 11 | projections of a crossing and of crossing + Qi | `SURFACE`, `xpt.dat`, `qpt.dat` | `wp.dat` |
 | 12 | iso-frequency surface DOS over the whole surface BZ | `xpt.dat` (frequency from column 2) or a frequency at the prompt; `SURFACE`, `surfe.in`; left/right surface | `surfe.dat`, `plotsurfe.gnu` (overlays `wp.dat` when present) |
@@ -69,6 +69,11 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
 - Equidistant periodic images at the supercell boundary are averaged with their multiplicity, as in
   phonopy.
 - D(q) is checked for Hermiticity (tolerance 1e-2) and then symmetrized.
+- Surface modes (8, 9, 12, 13): N is the largest |z'| among the image vectors in the surface basis,
+  i.e. how many unit layers the force constants reach along the stacking direction; it is printed
+  at run time. The slab couples each unit layer to the next N. The surface Green's function uses
+  principal layers of N unit layers (matrices of size 3·np·N, so the cost grows as N³); the
+  surface DOS is the local DOS of the outermost unit layer and the bulk DOS is per unit layer.
 - Surface DOS uses z = sign(ω)(ω/15.633 + iη)², multiplies by 2ω/15.633 (the ω²→ω Jacobian) and
   writes logarithms.
 - Wilson-loop signs follow the k·σ model (the code negates the WCC).
@@ -79,14 +84,16 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
    which coupled the first and last layers; slab bands computed with those versions are wrong
    whenever H01 is not diagonal (on monolayer graphene by up to 15 THz). Fixed in v4.0.0; see
    `changes/2026-12-06_slab-out-of-bounds.md`. Mode 8 and modes 12/13 use the surface Green's
-   function and were never affected.
+   function and were not affected by this.
+   **Surface results before v4.1.0 drop long-range couplings.** Up to v4.0.1 modes 8, 9, 12 and 13
+   kept only the couplings to the neighbouring unit layer and dropped the rest silently. Results
+   are affected whenever the force constants reach further along the stacking direction (graphene
+   and graphite stacked along a1 from a 5×5×1 supercell reach 4 layers; their slabs showed
+   imaginary modes of −2.6 and −3.4 THz). Fixed in v4.1.0; see
+   `changes/2026-12-06_principal-layers.md`.
 2. The compact `FORCE_CONSTANTS` format is misread (see Input files).
-3. Surface calculations keep only the z' = 0, ±1 terms: force constants reaching beyond one surface
-   cell along the normal are dropped silently (for example the n3 = ±2 terms of a 4×4×4 supercell
-   with U = identity). The \|det U\| check is commented out, so a non-unimodular U gives wrong
-   lattice vectors. Example: graphite from a 5×5×1 supercell stacked along a1 — restricting the bulk
-   D(Γ) to |z'| ≤ 1 turns the acoustic modes into −3.59, −3.40, −1.81 THz, and the slab shows the
-   same imaginary modes around Γ̄.
+3. The \|det U\| check on `SURFACE` is commented out, so a non-unimodular U gives wrong lattice
+   vectors in the surface basis.
 4. η has inconsistent units: THz in `dos.in`, VASP frequency units in `surf.in` and `surfe.in`
    (1 unit = 15.633 THz).
 5. An eigenvalue exactly zero prints a NaN frequency (the `|e|/e` factor).
