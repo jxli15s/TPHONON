@@ -5,6 +5,22 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+## v4.1.0 — 2026-12-06
+
+MINOR: surface results change for every system whose force constants reach beyond one unit layer
+along the stacking direction. Verified: `make test` 12 passed, 0 failed, 0 skipped (Apple M1,
+gfortran 15.2.0, Accelerate); outputs for N = 1 and of all non-surface modes byte-identical to
+`v4.0.1`.
+
+### Fixed
+
+- Surface calculations (modes 8, 9, 12, 13) dropped every coupling beyond the neighbouring unit
+  layer. The couplings now span the full range N = max |z'| (printed at run time): the slab couples
+  each unit layer to the next N, the surface Green's function uses principal layers of N unit
+  layers. Monolayer graphene and graphite stacked along a1 from a 5×5×1 supercell have N = 4; their
+  slab minimum at Γ̄ goes from −2.59 to +0.19 THz and from −3.40 to +0.47 THz. The cost of modes 8,
+  12 and 13 grows as N³. See `changes/2026-12-06_principal-layers.md`.
+
 ## v4.0.1 — 2026-12-06
 
 PATCH. Verified: `make test` 10 passed, 0 failed, 0 skipped (Apple M1, gfortran 15.2.0, Accelerate).
