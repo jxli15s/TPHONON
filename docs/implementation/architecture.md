@@ -10,7 +10,7 @@ explicit prerequisites in the `Makefile`).
 | Layer | File | Content |
 |---|---|---|
 | numerics | `const.f90` | constants (π, i, Pauli matrices, `reciprocal_scale`) |
-| | `vector.f90` | vector and matrix helpers, inversion (`zgetrf`/`zgetri`), Hermiticity check |
+| | `vector.f90` | vector and matrix helpers, complex products (`zgemm`), inversion (`zgetrf`/`zgetri`), Hermiticity check |
 | | `algebra.f90` | sorting and swapping |
 | | `solver.f90` | `zheev` / `zgeev` wrappers (external subroutines) |
 | | `utilities.f90` | banner, timing, prompts, Lorentzian and Gaussian δ |
