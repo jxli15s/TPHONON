@@ -2,7 +2,7 @@
 
 - Type: structural
 - Baseline: v3.2.0 (3d06d16)
-- Status: in progress
+- Status: complete (commit 6cd64d7)
 
 ## Goal
 
@@ -32,7 +32,30 @@ tag. No numerical change: the mode 9 slab defect found on 2026-12-06 is fixed in
 
 ## Results
 
-(filled in after the checks)
+Machine: macOS arm64 (Darwin 25.2.0); Homebrew GCC 15.2.0 gfortran; `-O2`; `-llapack -lblas`
+resolved to Accelerate. Old executable: `git archive v3.2.0`, built with its own Makefile. New
+executable: commit 6cd64d7, built with the new Makefile.
+
+1. **Source identity: met.** 19 of the 20 files in `src/` are byte-identical to `v3.2.0`;
+   `src/utilities.f90` differs in the banner line only.
+2. **Output identity: met.** `tests/fixtures/freeze.py --stdout` run with both executables over all
+   21 scenarios (graphene modes 1–17 except 9's absence from the frozen set, mode 9 included here;
+   simple-cubic modes 1, 2, 8, 9): 24 of 24 output data files byte-identical (`cmp`); 21 of 21
+   stdout files identical after removing the banner and time lines.
+3. **Retired files: met.** All 13 removed files pass `git cat-file -e v3.2.0:<file>` and are listed
+   in `CHANGELOG.md`.
+4. **Build: met.** From a fresh clone: `make` (without `SDKROOT` in the environment), `make test`
+   (9 passed, 0 failed, 0 skipped), `make install PREFIX=<tmp>`, `make clean`; the clone stays
+   clean. Touching `src/poscar.f90` rebuilds exactly its 8 dependents and itself.
+5. **Callers: met.** No code caller exists; `~/bin/xphonon3.2` is untouched.
+
+Additional evidence: `validation/2026-12-06_graphene-legacy-outputs` shows that `v3.2.0` and the
+migrated build give identical comparisons against the stored 2019–2020 graphene outputs
+(bands 4.8e-11 THz; edge DOS 0 to 2.9e-5).
+
+Found while writing the cross-check (not changed here): `src/const.f90` defines `pi` with a
+single-precision literal, so phases carry a relative error near 1e-7; the simple-cubic bands differ
+from the analytic reference by 4.1e-7 THz.
 
 ## Affected downstream
 
