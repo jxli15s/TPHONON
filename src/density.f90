@@ -289,19 +289,24 @@ real*8, allocatable, intent(out) :: bulkdos(:,:,:)
 real*8, allocatable, intent(out) :: surfdos_only(:,:,:)
 
 complex*16, allocatable :: surfGreen(:,:), bulkGreen(:,:)
-complex*16, allocatable :: h00(:,:), h01(:,:)
+complex*16, allocatable :: hm(:,:,:), h00(:,:), h01(:,:)
 real*8 :: q(2), e, dr, db, invY
-integer :: nband, i, k, l, info
+integer :: nband, nrange, npl, i, k, l, info
 complex*16 :: z
 
 allocate(surfdos(NEDOS,nkpt,nline))
 allocate(bulkdos(NEDOS,nkpt,nline))
 allocate(surfdos_only(NEDOS,nkpt,nline))
 
+! Principal layers of nrange unit layers (npl = nband*nrange); the printed DOS is that of
+! the outermost unit layer (surface) and per unit layer (bulk).
 nband = 3*np
-allocate(h00(nband,nband), h01(nband,nband))
-allocate(surfGreen(nband,nband))
-allocate(bulkGreen(nband,nband))
+nrange = surface_layer_range(ns,np,degenercy,newSIV)
+write(*,"(a,i3,a)") " Principal layer: ", nrange, " unit layer(s)"
+npl = nband*nrange
+allocate(hm(nband,nband,0:nrange), h00(npl,npl), h01(npl,npl))
+allocate(surfGreen(npl,npl))
+allocate(bulkGreen(npl,npl))
 
 do l = 1, nline
 do k = 1, nkpt
@@ -309,14 +314,15 @@ q=kpath(:,l,1)+(k-1)*(kpath(:,l,2)-kpath(:,l,1))/(nkpt-1)
 
 call Surface_DynamicalMatrix_at_Q(ntype,np,ns,&
 &    p2s,s2p,p2a,s2a,degenercy,newSRV,newSIV,&
-&    Mass,FORCE_CONSTANTS,LorR,q,nband,h00,h01)
+&    Mass,FORCE_CONSTANTS,LorR,q,nband,nrange,hm)
+call principal_layer(nband,nrange,hm,h00,h01)
 
 do i = 1, NEDOS
 e = emin+(i-1)*(emax-emin)/(NEDOS-1)
 z = e/abs(e)*(e/Yscale+iz*eta)**2
-call Green1985(nband,h00,h01,z,tol,surfGreen,bulkGreen,info)
+call Green1985(npl,h00,h01,z,tol,surfGreen,bulkGreen,info)
 
-call get_surfdos_from_Green(nband,surfGreen,bulkGreen,dr,db)
+call get_surfdos_from_Green(npl,nband,surfGreen,bulkGreen,dr,db)
 
 invY = 2.0*e/Yscale ! or 1
 surfdos(i,k,l) = log(dr*invY)
@@ -325,7 +331,7 @@ surfdos_only(i,k,l) = (dr-db)*invY
 enddo
 enddo
 enddo
-deallocate(h00,h01,surfGreen,bulkGreen)
+deallocate(hm,h00,h01,surfGreen,bulkGreen)
 end subroutine
 
 
@@ -363,19 +369,24 @@ real*8, allocatable, intent(out) :: bulkdose(:,:)
 real*8, allocatable, intent(out) :: surfdose_only(:,:)
 
 complex*16, allocatable :: surfGreen(:,:), bulkGreen(:,:)
-complex*16, allocatable :: h00(:,:), h01(:,:)
+complex*16, allocatable :: hm(:,:,:), h00(:,:), h01(:,:)
 real*8 :: q(2), dr, db, invY
-integer :: nband, i, j, info
+integer :: nband, nrange, npl, i, j, info
 complex*16 :: z
 
 allocate(surfdose(qmesh(1),qmesh(2)))
 allocate(bulkdose(qmesh(1),qmesh(2)))
 allocate(surfdose_only(qmesh(1),qmesh(2)))
 
+! Principal layers of nrange unit layers (npl = nband*nrange); the printed DOS is that of
+! the outermost unit layer (surface) and per unit layer (bulk).
 nband = 3*np
-allocate(h00(nband,nband), h01(nband,nband))
-allocate(surfGreen(nband,nband))
-allocate(bulkGreen(nband,nband))
+nrange = surface_layer_range(ns,np,degenercy,newSIV)
+write(*,"(a,i3,a)") " Principal layer: ", nrange, " unit layer(s)"
+npl = nband*nrange
+allocate(hm(nband,nband,0:nrange), h00(npl,npl), h01(npl,npl))
+allocate(surfGreen(npl,npl))
+allocate(bulkGreen(npl,npl))
 
 do j = 1, qmesh(2)
 do i = 1, qmesh(1)
@@ -385,12 +396,13 @@ q = KplaneD(:,1) &
 
 call Surface_DynamicalMatrix_at_Q(ntype,np,ns,&
 &    p2s,s2p,p2a,s2a,degenercy,newSRV,newSIV,&
-&    Mass,FORCE_CONSTANTS,LorR,q,nband,h00,h01)
+&    Mass,FORCE_CONSTANTS,LorR,q,nband,nrange,hm)
+call principal_layer(nband,nrange,hm,h00,h01)
 
 z = e/abs(e)*(e/Yscale+iz*eta)**2
-call Green1985(nband,h00,h01,z,tol,surfGreen,bulkGreen,info)
+call Green1985(npl,h00,h01,z,tol,surfGreen,bulkGreen,info)
 
-call get_surfdos_from_Green(nband,surfGreen,bulkGreen,dr,db)
+call get_surfdos_from_Green(npl,nband,surfGreen,bulkGreen,dr,db)
 
 invY = 2.0*e/Yscale
 surfdose(i,j) = log(dr*invY)
@@ -398,7 +410,7 @@ bulkdose(i,j) = log(db*invY)
 surfdose_only(i,j) = (dr-db)*invY
 enddo
 enddo
-deallocate(h00,h01,surfGreen,bulkGreen)
+deallocate(hm,h00,h01,surfGreen,bulkGreen)
 end subroutine
 
 
@@ -470,14 +482,15 @@ end subroutine
 !       get_dos_from_Green
 !     %-----------------------------%
 !
-subroutine get_surfdos_from_Green(n,surfGreen,bulkGreen,dr,db)
-integer, intent(in) :: n
+subroutine get_surfdos_from_Green(n,ntrace,surfGreen,bulkGreen,dr,db)
+! -Im Tr G / pi over the first ntrace orbitals (the outermost unit layer)
+integer, intent(in) :: n, ntrace
 complex*16, intent(in) :: surfGreen(n,n), bulkGreen(n,n)
 real*8, intent(out) :: dr, db
 integer i
 dr = 0.0
 db = 0.0
-do i = 1, n
+do i = 1, ntrace
 dr = dr - imag(surfGreen(i,i)) / pi
 db = db - imag(bulkGreen(i,i)) / pi
 enddo

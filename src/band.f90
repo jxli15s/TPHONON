@@ -9,7 +9,7 @@ module band
 use const
 use poscar
 use kpt, only : cart2dirt, dirt2cart
-use dynmat, only : DynamicalMatrix_at_Q, surface_DynamicalMatrix_at_Q
+use dynmat, only : DynamicalMatrix_at_Q, surface_DynamicalMatrix_at_Q, surface_layer_range
 implicit none
 
 
@@ -97,21 +97,20 @@ end subroutine
 
 !
 !      %--------------------------%
-!           slab H from H00 H01
+!           slab H from unit-layer blocks
 !      %--------------------------%
-!
-subroutine slab_DynamicalMatrix_at_Q(nlayer,nband,h00,h01,hslab)
-integer, intent(in) :: nlayer, nband
-complex*16 :: h00(nband,nband), h01(nband,nband)
-complex*16 :: hslab(nlayer*nband,nlayer*nband)
-integer i
+!     Open slab of nlayer unit layers; layer i couples to layers i..i+nrange through hm.
+subroutine slab_DynamicalMatrix_at_Q(nlayer,nband,nrange,hm,hslab)
+integer, intent(in) :: nlayer, nband, nrange
+complex*16, intent(in) :: hm(nband,nband,0:nrange)
+complex*16, intent(out) :: hslab(nlayer*nband,nlayer*nband)
+integer i, j
 hslab = 0.0
 do i = 1, nlayer
-hslab((i-1)*nband+1:(i-1)*nband+nband,(i-1)*nband+1:(i-1)*nband+nband) = h00
-if (i < nlayer) then  ! open slab: no coupling beyond the last layer
-hslab((i-1)*nband+1:(i-1)*nband+nband,i*nband+1:i*nband+nband) = h01
-hslab(i*nband+1:i*nband+nband,(i-1)*nband+1:(i-1)*nband+nband) = transpose(conjg(h01))
-end if
+do j = i, min(nlayer, i+nrange)
+hslab((i-1)*nband+1:i*nband,(j-1)*nband+1:j*nband) = hm(:,:,j-i)
+if (j > i) hslab((j-1)*nband+1:j*nband,(i-1)*nband+1:i*nband) = transpose(conjg(hm(:,:,j-i)))
+enddo
 enddo
 end subroutine
 
@@ -146,15 +145,17 @@ real*8, intent(in) :: Yscale
 integer, intent(out) :: nslab
 real*8, allocatable, intent(out) :: surfband(:,:,:)
 
-complex*16, allocatable :: h00(:,:), h01(:,:), hslab(:,:)
+complex*16, allocatable :: hm(:,:,:), hslab(:,:)
 real*8, allocatable :: e(:)
 real*8 :: q(2)
-integer :: nband, i, k, l
+integer :: nband, nrange, i, k, l
 
 nband = 3*np
 nslab = nband*nlayer
+nrange = surface_layer_range(ns,np,degenercy,newSIV)
+write(*,"(a,i3,a)") " Couplings reach ", nrange, " unit layer(s) along the stacking direction"
 allocate(surfband(nslab,nkpt,nline))
-allocate(h00(nband,nband), h01(nband,nband))
+allocate(hm(nband,nband,0:nrange))
 allocate(hslab(nslab,nslab),e(nslab))
 
 do l = 1, nline
@@ -163,9 +164,9 @@ q=kpath(:,l,1)+(k-1)*(kpath(:,l,2)-kpath(:,l,1))/(nkpt-1)
 
 call Surface_DynamicalMatrix_at_Q(ntype,np,ns,&
 &    p2s,s2p,p2a,s2a,degenercy,newSRV,newSIV,&
-&    Mass,FORCE_CONSTANTS,LorR,q,nband,h00,h01)
+&    Mass,FORCE_CONSTANTS,LorR,q,nband,nrange,hm)
 
-call slab_DynamicalMatrix_at_Q(nlayer,nband,h00,h01,hslab)
+call slab_DynamicalMatrix_at_Q(nlayer,nband,nrange,hm,hslab)
 
 call zheev_solver(nslab,hslab,e)
 
@@ -174,7 +175,7 @@ surfband(i,k,l) = sqrt(abs(e(i)))*(abs(e(i))/e(i))*Yscale
 enddo
 enddo
 enddo
-deallocate(h00,h01,hslab,e)
+deallocate(hm,hslab,e)
 end subroutine
 
 ! HAHAHA
