@@ -55,32 +55,45 @@ SCENARIOS = {
     "graphene_m16": ("graphene", "16\n1\n0\n0.01\n30 11\n",
                      {"xpt.dat": GRAPHENE_XPT, "qpt.dat": GRAPHENE_QPT}, ["wc.dat"]),
     "graphene_m17": ("graphene", "17\n1\n0.01\n60 5\n", {"xpt.dat": GRAPHENE_XPT}, ["wc.dat"]),
-    # Simple-cubic spring model (see write_sc_model): bands, DOS, surface DOS, slab.
+    # Simple-cubic spring model "sc" (see SPRING_MODELS): bands, DOS, surface DOS, slab.
     "sc_m1": ("sc", "1\n", {}, ["bands.dat"]),
     "sc_m2": ("sc", "2\n", {"dos.in": "8 8 8\n0.2\n201\n"}, ["dos.dat"]),
     "sc_m8": ("sc", "8\n1\n", {"surf.in": "1e-4 1e-12\n51 0.1 30\n"}, ["surf.dat"]),
     "sc_m9": ("sc", "9\n1\n6\n", {}, ["surfband.dat"]),
+    # Spring model "sc2", whose couplings reach two layers along a3: surface DOS, slab.
+    "sc2_m8": ("sc2", "8\n1\n", {"surf.in": "0.01 1e-12\n5 2 26\n"}, ["surf.dat"]),
+    "sc2_m9": ("sc2", "9\n1\n6\n", {}, ["surfband.dat"]),
 }
 
-# Simple-cubic model: one carbon atom, a = 3 Å, central springs between nearest (k1) and
-# next-nearest (k2) neighbours, force constants from a 3×3×3 supercell.
-SC = {"a": 3.0, "n": 3, "k1": 5.0, "k2": 2.0, "mass": 12.011}
-SC_NEIGHBOURS = [d for d in itertools.product((-1, 0, 1), repeat=3)
-                 if sum(x * x for x in d) in (1, 2)]
+# Simple-cubic spring models: one carbon atom, a = 3 Å, central springs k (eV/Å²) between
+# neighbours at |d|² (d in units of a), force constants from an n×n×n supercell.
+# "sc": nearest and next-nearest neighbours; couplings reach one layer.
+# "sc2": also the axial second shell, d = (2,0,0) etc.; couplings reach two layers.
+A_SC, MASS_C = 3.0, 12.011
+SPRING_MODELS = {
+    "sc": {"n": 3, "springs": {1: 5.0, 2: 2.0}},
+    "sc2": {"n": 5, "springs": {1: 5.0, 2: 2.0, 4: 1.0}},
+}
 
 
-def sc_spring(d):
+def neighbours(model):
+    springs = SPRING_MODELS[model]["springs"]
+    return [d for d in itertools.product(range(-2, 3), repeat=3)
+            if sum(x * x for x in d) in springs]
+
+
+def spring(d, model):
     """Force-constant block -k e e^T for the bond along lattice vector d (in units of a)."""
     r = np.array(d, float)
     n2 = r @ r
-    k = SC["k1"] if n2 == 1 else SC["k2"]
     e = r / np.sqrt(n2)
-    return -k * np.outer(e, e)
+    return -SPRING_MODELS[model]["springs"][int(round(n2))] * np.outer(e, e)
 
 
-def write_sc_model(d):
-    """Write POSCAR, SPOSCAR, FORCE_CONSTANTS, KPATH3D, KPATH2D, SURFACE for the SC model."""
-    a, n = SC["a"], SC["n"]
+def write_spring_model(d, model):
+    """Write POSCAR, SPOSCAR, FORCE_CONSTANTS, KPATH3D, KPATH2D, SURFACE for a spring model."""
+    a, n = A_SC, SPRING_MODELS[model]["n"]
+    bonds = set(neighbours(model))
 
     def cell(name, scale, positions, element_line):
         lines = ["simple cubic spring model", "1.0"]
@@ -98,8 +111,8 @@ def write_sc_model(d):
         if i != j:
             r = sites[j] - sites[i]
             r = np.rint((r - np.rint(r)) * n).astype(int)
-            if tuple(r) in SC_NEIGHBOURS:
-                fc[i, j] = sc_spring(r)
+            if tuple(r) in bonds:
+                fc[i, j] = spring(r, model)
     for i in range(ns):
         fc[i, i] = -fc[i].sum(axis=0)
     out = [f"{ns} {ns}"]
@@ -117,8 +130,8 @@ def run(exe, name, workdir):
     fixture, stdin, extra, _ = SCENARIOS[name]
     workdir = Path(workdir)
     workdir.mkdir(parents=True)
-    if fixture == "sc":
-        write_sc_model(workdir)
+    if fixture in SPRING_MODELS:
+        write_spring_model(workdir, fixture)
     else:
         for f in (FIXTURES / fixture).iterdir():
             if f.name != "SOURCE.md":

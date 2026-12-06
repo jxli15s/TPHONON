@@ -13,4 +13,8 @@ python3 tests/fixtures/freeze.py --exe build/TPHONON --out tests/fixtures/expect
   here because the precision fix moves the outputs by up to 3.3e-8 relative in frequency. Old versus
   new differences per file: `changes/2026-12-06_double-precision-constants.md`.
 
+- 493c7c4 (principal layers spanning the force-constant range): `graphene_m8`, `graphene_m9` and
+  `graphene_m12` regenerated, because the graphene (100) edge has couplings reaching 4 unit layers
+  and the earlier code dropped those beyond one. Differences: `changes/2026-12-06_principal-layers.md`.
+
 Regenerate only in a commit of its own, recording the old and new values in the change file.
