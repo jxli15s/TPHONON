@@ -9,3 +9,4 @@
 /validation/*/runs/
 .DS_Store
 .*.swp
+__pycache__/
