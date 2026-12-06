@@ -3,7 +3,7 @@
 - Type: fix
 - Found by: code reading of `slab_DynamicalMatrix_at_Q` in this repository, 2026-12-06
 - Baseline: merge commit 0438b9d (library layout; `src/` identical to v3.2.0 apart from the banner)
-- Status: in progress
+- Status: complete (commit 5f30959)
 
 ## Goal
 
@@ -29,7 +29,19 @@ rest lands past the end of the array. Fix: couple layer i to i+1 only for i < nl
 
 ## Results
 
-(filled in after the checks)
+Machine: macOS arm64; Homebrew GCC 15.2.0 gfortran; `-O2`; Accelerate LAPACK.
+
+1. **Reproducer: met.** `test_sc_slab` on the baseline with the test added (618d9fe):
+   max |Δω| = 1.33 THz, FAIL. With the fix (5f30959): max |Δω| = 3.2e-7 THz over 1836 values, PASS.
+   The remaining 3e-7 is the single-precision `pi` noted in `changes/2026-12-06_library-layout.md`.
+2. **Full suite: met.** `make test`: 10 passed, 0 failed, 0 skipped; every frozen fixture differs by
+   exactly 0. The same suite on a `-O0 -g -fcheck=bounds` build: 9 passed, 1 skipped (the Git check,
+   because the build ran from a `git archive` export), no bounds violation.
+3. **Exposure.** Monolayer graphene, (100) edge, 10 layers (scenario `graphene_m9`), baseline
+   versus fix: 12120 values, max |Δω| = 15.0 THz, median 0.19 THz, 78 % of the values differ by more
+   than 0.05 THz.
+4. **Affected versions:** all versions up to and including `v3.2.0`, and this repository before
+   5f30959.
 
 ## Affected downstream
 

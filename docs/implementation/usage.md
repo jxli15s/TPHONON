@@ -32,7 +32,7 @@ and its known limitations.
 | 6 | as 5, centred at crossing + Qi (planes 41×41, lines 100 points, no 3D grid) | `xpt.dat`, `qpt.dat`; r | as 5 without the 3D files |
 | 7 | 1D bands from Q0−Qi to Q0+2Qi (201 points), bands iband and iband+1 only | `xpt.dat`, `qpt.dat` | `bandij.dat`, `plotbandij.gnu` |
 | 8 | surface and bulk DOS along a surface path (Lopez Sancho surface Green's function) | `SURFACE`, `KPATH2D`, `surf.in`; left/right surface | `surf.dat` (x, ω, ln ρ_surf, ln ρ_bulk, ρ_surf−ρ_bulk), `plotsurf.gnu`, `lmode.dat`, `plotpath.gnu` |
-| 9 | slab bands (**known defect**, see Known limitations) | `SURFACE`, `KPATH2D`; left/right surface; number of layers | `surfband.dat`, `plotsurfband.gnu` |
+| 9 | slab bands (wrong before v4.0.0, see Known limitations) | `SURFACE`, `KPATH2D`; left/right surface; number of layers | `surfband.dat`, `plotsurfband.gnu` |
 | 10 | projection of a crossing onto the surface BZ | `SURFACE`, `xpt.dat` | screen, `wp.dat` |
 | 11 | projections of a crossing and of crossing + Qi | `SURFACE`, `xpt.dat`, `qpt.dat` | `wp.dat` |
 | 12 | iso-frequency surface DOS over the whole surface BZ | `xpt.dat` (frequency from column 2) or a frequency at the prompt; `SURFACE`, `surfe.in`; left/right surface | `surfe.dat`, `plotsurfe.gnu` (overlays `wp.dat` when present) |
@@ -75,10 +75,11 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
 
 ## Known limitations
 
-1. **Mode 9 writes outside the slab matrix.** `slab_DynamicalMatrix_at_Q` in `src/band.f90` still
-   writes the H01 and H01† blocks at i = nlayer, outside `hslab`. With the default `-O2` build part
-   of the overflow lands in the upper triangle that `zheev` reads, which couples the first and last
-   layers. Slab bands are wrong whenever H01 is not diagonal. Fix in progress.
+1. **Mode 9 before v4.0.0 is wrong.** Up to `v3.2.0` the slab matrix was written out of bounds,
+   which coupled the first and last layers; slab bands computed with those versions are wrong
+   whenever H01 is not diagonal (on monolayer graphene by up to 15 THz). Fixed in v4.0.0; see
+   `changes/2026-12-06_slab-out-of-bounds.md`. Mode 8 and modes 12/13 use the surface Green's
+   function and were never affected.
 2. The compact `FORCE_CONSTANTS` format is misread (see Input files).
 3. Surface calculations keep only the z' = 0, ±1 terms: force constants reaching beyond one surface
    cell along the normal are dropped silently (for example the n3 = ±2 terms of a 4×4×4 supercell
