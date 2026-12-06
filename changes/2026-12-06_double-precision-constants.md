@@ -4,7 +4,7 @@
 - Found by: `tests/cross_check/test_sc_reference.py`, 2026-12-06 (TPHONON 4.1e-7 THz from the
   analytic simple-cubic bands, far above the printed precision)
 - Baseline: v4.0.0 (40592b1)
-- Status: in progress
+- Status: complete (commit 3bbf467; fixtures 1606234)
 
 ## Goal
 
@@ -73,9 +73,33 @@ stay inside portability tolerances everywhere.
    frequency; WCC at most 1e-5. DOS and ln-DOS changes are reported without a bound.
 3. **Full suite** passes after the regeneration; invariants unchanged in outcome.
 
-## Results
+## Results (protocol 3)
 
-(filled in after the checks)
+Machine: macOS arm64; Homebrew GCC 15.2.0 gfortran; `-O2`; Accelerate LAPACK.
+
+1. **Cross-check: met.** Revised metric on v4.0.0 code (commit 1638b25 with `src/` of v4.0.0):
+   bulk 1.5e-5 THz², slab 1.4e-5 THz², both FAIL. With the fix (3bbf467): bulk 2.6e-7 THz²,
+   slab 2.7e-7 THz², PASS (tolerance 2e-6).
+2. **Fixtures: met.** Regenerated in 1606234. max |new − old| per file:
+
+   | File | max \|new − old\| | Bound |
+   | --- | --- | --- |
+   | `graphene_m1/bands.dat` | 6.9e-7 THz (1.4e-8 relative) | 5e-8 relative |
+   | `graphene_m4/xpt.dat` | 1.0e-6 THz (2.4e-8 relative); 40 rows before and after | 5e-8 relative |
+   | `graphene_m9/surfband.dat` | 1.6e-6 THz (3.3e-8 relative) | 5e-8 relative |
+   | `sc_m1/bands.dat` | 3.5e-7 THz (1.3e-8 relative) | 5e-8 relative |
+   | `graphene_m17/wc.dat` | 0 | 1e-5 |
+   | `graphene_m2/dos.dat`, `sc_m2/dos.dat` | 1.0e-6 (last printed digit) | reported |
+   | `graphene_m8/surf.dat` | 1.15e-2, in column 5 (ρ_surf − ρ_bulk, peak 182), i.e. 1e-4 relative at a sharp peak; ln-DOS columns: no entry changed by more than 1e-3 | reported |
+   | `sc_m8/surf.dat` | 1.7e-3, column 5 (peak 104) | reported |
+   | `graphene_m12/surfe.dat` | 1.7e-4, column 5 | reported |
+
+3. **Full suite: met.** `make test` after the regeneration: 10 passed, 0 failed, 0 skipped;
+   acoustic sum rule 0.0076 THz, Berry phase deviation 0.
+
+Noted for a later change: `tests/regression/test_frozen.py` applies one absolute tolerance to all
+columns of `surf.dat`/`surfe.dat`, including the linear column ρ_surf − ρ_bulk whose values reach
+about 200; a relative tolerance would suit that column better.
 
 ## Affected downstream
 
