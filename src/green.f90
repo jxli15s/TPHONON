@@ -31,6 +31,7 @@ complex*16 :: e1(n,n), e1s(n,n)
 complex*16 :: e2(n,n), e2s(n,n)
 
 complex*16 :: ws(n,n), ws2(n,n)
+complex*16 :: aw(n,n), bw(n,n), awb(n,n)  ! a1*ws, b1*ws, a1*ws*b1
 
 ! Iteration
 integer, parameter :: niter = 100
@@ -53,11 +54,14 @@ r2 = maxval( abs(b1) )
 do iter = 1, niter
 call invMatrix(n, e1, ws)
 
-a2 = MMM(n,a1,ws,a1)
-b2 = MMM(n,b1,ws,b1)
+aw = MM(n,a1,ws)
+bw = MM(n,b1,ws)
+a2 = MM(n,aw,a1)
+b2 = MM(n,bw,b1)
 
-e2 = e1-MMM(n,a1,ws,b1)-MMM(n,b1,ws,a1)
-e2s = e1s-MMM(n,a1,ws,b1)
+awb = MM(n,aw,b1)
+e2 = e1-awb-MM(n,bw,a1)
+e2s = e1s-awb
 
 r3 = maxval( abs(a2) )
 r4 = maxval( abs(b2) )
