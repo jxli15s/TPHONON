@@ -5,6 +5,24 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+## v4.0.1 — 2026-12-06
+
+PATCH. Verified: `make test` 10 passed, 0 failed, 0 skipped (Apple M1, gfortran 15.2.0, Accelerate).
+
+### Fixed
+
+- `pi`, the THz and cm⁻¹ conversion factors and the built-in atomic masses were single-precision
+  literals stored in `real*8`. Frequencies move by at most 3.3e-8 relative (the errors of the
+  conversion factor and of the masses partly cancelled). The frozen test fixtures were regenerated.
+  See `changes/2026-12-06_double-precision-constants.md`.
+
+### Performance
+
+- Surface Green's function (modes 8, 12, 13): `Green1985` reuses its products (6 instead of 10 per
+  iteration) and complex matrix products call BLAS `zgemm`. Mode 8 on MgH2 (36 bands, 405 k points
+  × 301 frequencies): 407 s → 144 s on an Apple M1; outputs change at most in the last printed digit.
+  See `changes/2026-12-06_green-function-speed.md`.
+
 ## v4.0.0 — 2026-12-06
 
 MAJOR: the executable is renamed and the repository layout changed. Verified: `make test` 10 passed,
