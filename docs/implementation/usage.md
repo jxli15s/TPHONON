@@ -90,3 +90,7 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
 5. An eigenvalue exactly zero prints a NaN frequency (the `|e|/e` factor).
 6. Mode 4 is a threshold scan along the path; confirm its points with mode 5 or 15.
 7. Modes 18 and 19 are not implemented.
+8. `surf.dat` and `surfe.dat` print each column as `f12.6`: a value of 1000 or more in magnitude
+   with a minus sign (seen in column 5, ρ_surf − ρ_bulk, at sharp peaks) fills the field and runs
+   into the previous column, so whitespace-separated readers (gnuplot included) misread that row.
+   Read those files as fixed-width 12-character columns.
