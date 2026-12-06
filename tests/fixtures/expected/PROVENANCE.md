@@ -9,8 +9,9 @@ python3 tests/fixtures/freeze.py --exe <v3.2.0 executable> --out tests/fixtures/
 
 - Code: tag `v3.2.0` (commit 3d06d16), exported with `git archive` and built with its own Makefile.
 - Build: Homebrew GCC 15.2.0 gfortran, `-O2`, `-llapack -lblas` (Apple Accelerate), macOS arm64.
-- Mode 9 is deliberately absent: `v3.2.0` writes its slab matrix out of bounds, and freezing that
-  output would make the defect the expected value. Mode 9 is checked against an independent
+- Mode 9 was deliberately not frozen from `v3.2.0`, which writes its slab matrix out of bounds.
+  `graphene_m9/surfband.dat` was added afterwards from the fixed code (commit 5f30959, same build
+  settings) with `freeze.py ... graphene_m9`; the fix itself is checked against an independent
   reference in `tests/cross_check/`.
 
 Regenerate only in a commit of its own, recording the old and new values in the change file.
