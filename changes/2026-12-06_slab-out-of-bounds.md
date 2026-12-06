@@ -69,3 +69,6 @@ surfaces now agree to 1e-9 THz. The spurious bands down to −16.6 THz are gone.
 to −3.4 THz remain around Γ̄; they come from the dropped |z'| ≥ 2 force constants (known limitation 3
 in `docs/implementation/usage.md`): the bulk D(Γ) restricted to |z'| ≤ 1 has acoustic modes −3.59,
 −3.40, −1.81 THz, against −0.002, 0.002, 0.005 THz with all force constants.
+
+**Note, 2026-12-06 (later):** the `v4.0.1` `surfband.dat` installed above was replaced by the
+`v4.1.0` result; see `changes/2026-12-06_principal-layers.md`.

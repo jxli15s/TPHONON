@@ -86,3 +86,13 @@ build with `-Ofast` for large cells.
 
 Every surface result (modes 8, 9, 12, 13) of a system whose force constants reach beyond one unit
 layer along the stacking direction changes. For N = 1 nothing changes.
+
+**Note, 2026-12-06 (follow-up):** the graphite slab of `DFPT/551/xphonon` (and its two copies) was
+rerun with `v4.1.0` built from `git archive`; `surfband.dat` in the three directories listed in
+`changes/2026-12-06_slab-out-of-bounds.md` is now the `v4.1.0` result (the `v3.2.0` file stays
+beside it), minimum frequency +0.47 THz. The June 2026 mode 8 `surf.dat` in `DFPT/551/xphonon/100`
+and `slab/fig/surfacestates/bulk` (byte-identical; `v3.2.0` with the left surface reproduces it
+exactly) was recomputed with `v4.1.0` but not installed: ln ρ_surf changes by up to 10.1 (median
+0.064), ln ρ_bulk by up to 11.3 (median 0.095); the acoustic edge now reaches 0 at Γ̄. The mode 12
+`surfe.dat` in `DFPT/551/xphonon` is also from the old code.
+
