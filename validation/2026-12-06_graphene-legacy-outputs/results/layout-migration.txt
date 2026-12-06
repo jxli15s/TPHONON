@@ -1,0 +1,6 @@
+executable: /Volumes/T9/work/code/fortran/TPHONON/build/TPHONON
+case  output  rows  max|new - stored|  NaN mismatches
+bulk_bands  bands.dat  5418  4.80e-11  0
+edge_100_dos  surf.dat  20402  2.90e-05  0
+edge_010_dos  surf.dat  20402  0.00e+00  0
+edge_110_dos  surf.dat  121002  0.00e+00  0
