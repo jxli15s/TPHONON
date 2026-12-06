@@ -2,7 +2,7 @@
 
 - Type: performance
 - Baseline: main at 4f18d2f (v4.0.0 plus the double-precision constants fix)
-- Status: in progress
+- Status: complete (commits 8e64d2a, 9b8814a)
 
 ## Goal
 
@@ -33,7 +33,27 @@ Goal, not an acceptance criterion: mode 8 on MgH2 at least 2× faster.
 
 ## Results
 
-(filled in after the checks)
+Machine: Apple M1 (8 cores), macOS 26 (Darwin 25.2.0); Homebrew GCC 15.2.0 gfortran; `-O2`;
+Accelerate LAPACK/BLAS. Each executable built from `git archive` of its commit.
+
+1. **Step (a), 8e64d2a: met.** 24 of 24 scenario output files byte-identical to 4f18d2f; 21 of 21
+   stdout files identical apart from banner and time lines. MgH2 mode 8 with 31 and with 301
+   frequencies: `surf.dat` byte-identical.
+2. **Step (b), 9b8814a: met.** 24 scenario files: max |Δ| = 0 in every file. MgH2 mode 8 with 31
+   frequencies: max |Δ| = 1.0e-6 (bound 2e-6); with 301 frequencies (extra check): 1.0e-6.
+   `make test`: 10 passed, 0 failed, 0 skipped.
+3. **Speed**, MgH2 mode 8, 405 k points × 301 frequencies, one process, run one after another:
+
+   | Code | Wall time | Speed-up |
+   | --- | --- | --- |
+   | baseline 4f18d2f | 407 s | 1.0× |
+   | step (a) 8e64d2a | 270 s | 1.5× |
+   | step (b) 9b8814a | 144 s | 2.8× |
+
+Found while checking (not changed here): in all three versions 4 rows of the MgH2 `surf.dat` have
+a column-5 value below −1000, which overflows `f12.6` and runs into column 4
+(`7.008121-1068.216533`); whitespace-separated readers, gnuplot included, misread those rows.
+Recorded in `docs/implementation/usage.md`, Known limitations.
 
 ## Affected downstream
 
