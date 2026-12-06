@@ -36,7 +36,7 @@ SOURCE += density.o
 
 SOURCE += chirality.o
 
-xphonon3.2: $(SOURCE) main.o
+TPHONON: $(SOURCE) main.o
 	@$(FC) $(FFLAGS) -o $@ $^ $(LIBS)
 	@echo "Linking ..."
 	@echo "Executable is $@"
