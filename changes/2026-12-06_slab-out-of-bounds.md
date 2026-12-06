@@ -58,3 +58,14 @@ rerun.
 On 2026-12-06 the `v3.2.0` executable reproduced the first file to 1e-9 THz (so it was written by
 this code); the fixed code differs from it by up to 14.2 THz (median 0.17 THz, 77 % of the values
 by more than 0.05 THz).
+
+**Note, 2026-12-06 (follow-up at the user's request):** the slab was rerun with `v4.0.1` (built from
+`git archive v4.0.1`): mode 9, left surface, 10 layers, the original 5-segment path of
+`DFPT/551/xphonon`. `v3.2.0` with the same settings reproduces the old file to 1e-9 THz. The corrected
+`surfband.dat` is installed in all three directories listed above (the two later ones held byte
+copies of the first); each old file is kept beside it as `surfband_v3.2.0_slabbug.dat`, with a note
+`surfband_rerun_2026-12-06.txt`. New versus old: max 14.2 THz, median 0.17 THz; left and right
+surfaces now agree to 1e-9 THz. The spurious bands down to −16.6 THz are gone. Imaginary modes down
+to −3.4 THz remain around Γ̄; they come from the dropped |z'| ≥ 2 force constants (known limitation 3
+in `docs/implementation/usage.md`): the bulk D(Γ) restricted to |z'| ≤ 1 has acoustic modes −3.59,
+−3.40, −1.81 THz, against −0.002, 0.002, 0.005 THz with all force constants.

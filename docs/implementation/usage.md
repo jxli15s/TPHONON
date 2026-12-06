@@ -84,7 +84,9 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
 3. Surface calculations keep only the z' = 0, ±1 terms: force constants reaching beyond one surface
    cell along the normal are dropped silently (for example the n3 = ±2 terms of a 4×4×4 supercell
    with U = identity). The \|det U\| check is commented out, so a non-unimodular U gives wrong
-   lattice vectors.
+   lattice vectors. Example: graphite from a 5×5×1 supercell stacked along a1 — restricting the bulk
+   D(Γ) to |z'| ≤ 1 turns the acoustic modes into −3.59, −3.40, −1.81 THz, and the slab shows the
+   same imaginary modes around Γ̄.
 4. η has inconsistent units: THz in `dos.in`, VASP frequency units in `surf.in` and `surfe.in`
    (1 unit = 15.633 THz).
 5. An eigenvalue exactly zero prints a NaN frequency (the `|e|/e` factor).
