@@ -1,0 +1,10 @@
+# build artifacts (regenerable with make)
+*.o
+*.mod
+/build/
+/TPHONON
+/xphonon3.2
+# scratch and heavy validation output
+/playground/
+/validation/*/runs/
+.DS_Store
