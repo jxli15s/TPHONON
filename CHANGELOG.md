@@ -5,6 +5,12 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+## v4.0.0 — 2026-12-06
+
+MAJOR: the executable is renamed and the repository layout changed. Verified: `make test` 10 passed,
+0 failed, 0 skipped (macOS arm64, gfortran 15.2.0, Accelerate); every output except mode 9 is
+byte-identical to `v3.2.0`.
+
 ### Fixed
 
 - Mode 9 (slab bands): the slab matrix was written out of bounds at the last layer, coupling the
