@@ -5,6 +5,14 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+### Fixed
+
+- Mode 9 (slab bands): the slab matrix was written out of bounds at the last layer, coupling the
+  first and last layers. Triggered whenever H01 is not diagonal, i.e. for essentially every real
+  material (monolayer graphene: up to 15 THz). Affected: every version up to `v3.2.0`. See
+  `changes/2026-12-06_slab-out-of-bounds.md`, which also lists the historical mode 9 outputs found
+  on disk.
+
 ### Changed
 
 - Renamed Xphonon to TPHONON: the executable is `TPHONON` (was `xphonon3.2`), and the startup banner

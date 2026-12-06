@@ -34,6 +34,20 @@ def bulk_reference(q):
     return frequencies(h / SC["mass"])
 
 
+def slab_reference(q, layers=6):
+    """Open slab stacked along a3, bulk on-site blocks, q in surface reduced coordinates."""
+    onsite = -sum(sc_spring(d) for d in SC_NEIGHBOURS)
+    h = np.zeros((3 * layers, 3 * layers), complex)
+    for i in range(layers):
+        h[3 * i:3 * i + 3, 3 * i:3 * i + 3] += onsite
+        for d in SC_NEIGHBOURS:
+            j = i + d[2]
+            if 0 <= j < layers:
+                phase = np.exp(2j * np.pi * (q[0] * d[0] + q[1] * d[1]))
+                h[3 * i:3 * i + 3, 3 * j:3 * j + 3] += sc_spring(d) * phase
+    return frequencies(h / SC["mass"])
+
+
 def compare(computed, reference):
     """Max |difference| over entries where TPHONON printed a number (exact zeros give NaN)."""
     mask = np.isfinite(computed)
@@ -46,5 +60,16 @@ def test_sc_bulk_bands(exe):
     ks = path([((0, 0, 0), (0.5, 0, 0)), ((0.5, 0, 0), (0.5, 0.5, 0))], 51)
     reference = np.array([bulk_reference(q) for q in ks]).T
     err, nan = compare(data[:, 1].reshape(3, -1), reference)
+    assert err < ATOL, f"max |Δω| = {err} THz"
+    return f"max |Δω| = {err:.1e} THz over {reference.size - nan} values (NaN at exact zeros: {nan})"
+
+
+def test_sc_slab(exe):
+    """Mode 9, 6 layers: reproducer for the out-of-bounds slab matrix (changes/2026-12-06_slab-...)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        data = scenarios.load(scenarios.run(exe, "sc_m9", Path(tmp) / "r") / "surfband.dat")
+    ks = path([((0, 0), (0.5, 0)), ((0.5, 0), (0.5, 0.5))], 51)
+    reference = np.array([slab_reference(q) for q in ks]).T
+    err, nan = compare(data[:, 1].reshape(18, -1), reference)
     assert err < ATOL, f"max |Δω| = {err} THz"
     return f"max |Δω| = {err:.1e} THz over {reference.size - nan} values (NaN at exact zeros: {nan})"

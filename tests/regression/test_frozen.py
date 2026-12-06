@@ -18,6 +18,7 @@ TOLERANCE = {
     "surf.dat": 1e-4,   # ln of surface/bulk DOS
     "surfe.dat": 1e-4,  # ln of surface/bulk DOS
     "wc.dat": 1e-5,     # Wannier charge centres
+    "surfband.dat": 1e-6,  # THz
 }
 
 

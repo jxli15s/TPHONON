@@ -108,8 +108,10 @@ integer i
 hslab = 0.0
 do i = 1, nlayer
 hslab((i-1)*nband+1:(i-1)*nband+nband,(i-1)*nband+1:(i-1)*nband+nband) = h00
+if (i < nlayer) then  ! open slab: no coupling beyond the last layer
 hslab((i-1)*nband+1:(i-1)*nband+nband,i*nband+1:i*nband+nband) = h01
 hslab(i*nband+1:i*nband+nband,(i-1)*nband+1:(i-1)*nband+nband) = transpose(conjg(h01))
+end if
 enddo
 end subroutine
 
