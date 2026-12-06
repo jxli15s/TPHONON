@@ -9,7 +9,7 @@ module const
 
 complex*16, parameter :: iz = (0.0, 1.0)
 
-real*8, parameter :: pi = 3.1415926535897932384626433832795028
+real*8, parameter :: pi = 3.1415926535897932384626433832795028d0
 
 real*8, parameter :: eps = 1e-12
 

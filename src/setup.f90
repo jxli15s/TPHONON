@@ -7,8 +7,8 @@
       integer, intent(out) :: cal_mode, Freq_unit, LorR
       real*8, intent(out) :: Yscale
 
-      real*8, parameter :: VaspToTHz = 15.633302
-      real*8, parameter :: VaspToCm = 521.47083
+      real*8, parameter :: VaspToTHz = 15.633302d0
+      real*8, parameter :: VaspToCm = 521.47083d0
 
       character(len=79) :: description(50) ! maximal 50 calcultion modes
       integer i, icounter, nmode

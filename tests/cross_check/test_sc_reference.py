@@ -1,8 +1,9 @@
 """TPHONON against an independent construction of the simple-cubic spring model.
 
 The reference builds D(q) directly from the springs in scenarios.SC, with none of TPHONON's
-supercell, image or multiplicity machinery. Frequencies are compared sorted at each k point.
-Tolerance: 1e-6 THz (the model is exactly representable; output is printed to 1e-10).
+supercell, image or multiplicity machinery. The comparison is on eigenvalues λ = ω|ω| (THz²),
+sorted at each k point: unlike ω it is not amplified by the square root where λ is zero up to
+rounding (the acoustic branches at Γ). Tolerance 2e-6 THz², i.e. 3e-9 relative at 27 THz.
 """
 import tempfile
 from pathlib import Path
@@ -13,7 +14,7 @@ import scenarios
 from scenarios import SC, SC_NEIGHBOURS, sc_spring
 
 VASP_TO_THZ = 15.633302
-ATOL = 1e-6
+ATOL = 2e-6  # THz^2
 
 
 def frequencies(h):
@@ -49,9 +50,10 @@ def slab_reference(q, layers=6):
 
 
 def compare(computed, reference):
-    """Max |difference| over entries where TPHONON printed a number (exact zeros give NaN)."""
+    """Max |Δλ| (λ = ω|ω|) over entries where TPHONON printed a number (exact zeros give NaN)."""
     mask = np.isfinite(computed)
-    return np.abs(computed - reference)[mask].max(), int((~mask).sum())
+    lam_c, lam_r = computed * np.abs(computed), reference * np.abs(reference)
+    return np.abs(lam_c - lam_r)[mask].max(), int((~mask).sum())
 
 
 def test_sc_bulk_bands(exe):
@@ -60,8 +62,8 @@ def test_sc_bulk_bands(exe):
     ks = path([((0, 0, 0), (0.5, 0, 0)), ((0.5, 0, 0), (0.5, 0.5, 0))], 51)
     reference = np.array([bulk_reference(q) for q in ks]).T
     err, nan = compare(data[:, 1].reshape(3, -1), reference)
-    assert err < ATOL, f"max |Δω| = {err} THz"
-    return f"max |Δω| = {err:.1e} THz over {reference.size - nan} values (NaN at exact zeros: {nan})"
+    assert err < ATOL, f"max |Δλ| = {err} THz^2"
+    return f"max |Δλ| = {err:.1e} THz² over {reference.size - nan} values (NaN at exact zeros: {nan})"
 
 
 def test_sc_slab(exe):
@@ -71,5 +73,5 @@ def test_sc_slab(exe):
     ks = path([((0, 0), (0.5, 0)), ((0.5, 0), (0.5, 0.5))], 51)
     reference = np.array([slab_reference(q) for q in ks]).T
     err, nan = compare(data[:, 1].reshape(18, -1), reference)
-    assert err < ATOL, f"max |Δω| = {err} THz"
-    return f"max |Δω| = {err:.1e} THz over {reference.size - nan} values (NaN at exact zeros: {nan})"
+    assert err < ATOL, f"max |Δλ| = {err} THz^2"
+    return f"max |Δλ| = {err:.1e} THz² over {reference.size - nan} values (NaN at exact zeros: {nan})"
