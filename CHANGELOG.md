@@ -5,6 +5,12 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+### Changed
+
+- The graphene example adds an armchair ribbon and edge (`examples/graphene/`, third figure on the
+  website); the usage page no longer has a "Known limitations" section, and the WannierTools entry
+  is removed from the references.
+
 ## v4.1.2 — 2026-12-06
 
 PATCH. Verified: `make test` 13 passed, 0 failed, 0 skipped (Apple M1, gfortran 15.2.0,

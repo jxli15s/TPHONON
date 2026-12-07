@@ -1,7 +1,7 @@
 # Using TPHONON
 
-How to prepare inputs, what each calculation mode does and writes, the conventions the code uses,
-and its known limitations.
+How to prepare inputs, what each calculation mode does and writes, and the conventions the code
+uses.
 
 ## Input files
 
@@ -32,7 +32,7 @@ and its known limitations.
 | 6 | as 5, centred at crossing + Qi (planes 41×41, lines 100 points, no 3D grid) | `xpt.dat`, `qpt.dat`; r | as 5 without the 3D files |
 | 7 | 1D bands from Q0−Qi to Q0+2Qi (201 points), bands iband and iband+1 only | `xpt.dat`, `qpt.dat` | `bandij.dat`, `plotbandij.gnu` |
 | 8 | surface and bulk DOS along a surface path (Lopez Sancho surface Green's function, principal layers; see Conventions) | `SURFACE`, `KPATH2D`, `surf.in`; left/right surface | `surf.dat` (x, ω, ln ρ_surf, ln ρ_bulk, ρ_surf−ρ_bulk), `plotsurf.gnu`, `lmode.dat`, `plotpath.gnu` |
-| 9 | slab bands of `nlayer` unit layers (see Known limitations for versions before v4.1.0) | `SURFACE`, `KPATH2D`; left/right surface; number of unit layers | `surfband.dat`, `plotsurfband.gnu` |
+| 9 | slab bands of `nlayer` unit layers | `SURFACE`, `KPATH2D`; left/right surface; number of unit layers | `surfband.dat`, `plotsurfband.gnu` |
 | 10 | projection of a crossing onto the surface BZ | `SURFACE`, `xpt.dat` | screen, `wp.dat` |
 | 11 | projections of a crossing and of crossing + Qi | `SURFACE`, `xpt.dat`, `qpt.dat` | `wp.dat` |
 | 12 | iso-frequency surface DOS over the whole surface BZ | `xpt.dat` (frequency from column 2) or a frequency at the prompt; `SURFACE`, `surfe.in`; left/right surface | `surfe.dat`, `plotsurfe.gnu` (overlays `wp.dat` when present) |
@@ -77,33 +77,3 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
 - Surface DOS uses z = sign(ω)(ω/15.633 + iη)², multiplies by 2ω/15.633 (the ω²→ω Jacobian) and
   writes logarithms.
 - Wilson-loop signs follow the k·σ model (the code negates the WCC).
-
-## Known limitations
-
-1. **Mode 9 before v4.0.0 is wrong.** Up to `v3.2.0` the slab matrix was written out of bounds,
-   which coupled the first and last layers; slab bands computed with those versions are wrong
-   whenever H01 is not diagonal (on monolayer graphene by up to 15 THz). Fixed in v4.0.0; see
-   `changes/2026-12-06_slab-out-of-bounds.md`. Mode 8 and modes 12/13 use the surface Green's
-   function and were not affected by this.
-   **Surface results before v4.1.0 drop long-range couplings.** Up to v4.0.1 modes 8, 9, 12 and 13
-   kept only the couplings to the neighbouring unit layer and dropped the rest silently. Results
-   are affected whenever the force constants reach further along the stacking direction (graphene
-   and graphite stacked along a1 from a 5×5×1 supercell reach 4 layers; their slabs showed
-   imaginary modes of −2.6 and −3.4 THz). Fixed in v4.1.0; see
-   `changes/2026-12-06_principal-layers.md`.
-   **Large eigenproblems before v4.1.2 overflow LAPACK's workspace.** Up to v4.1.1 every
-   diagonalization of more than 151 bands (slabs thicker than about 25 graphene unit layers, bulk
-   cells of more than 50 atoms) wrote past its workspace and usually crashed; the Wilson-loop modes
-   15–17 overflowed on every run. Fixed in v4.1.2; see `changes/2026-12-06_lapack-workspace.md`.
-2. The compact `FORCE_CONSTANTS` format is misread (see Input files).
-3. The \|det U\| check on `SURFACE` is commented out, so a non-unimodular U gives wrong lattice
-   vectors in the surface basis.
-4. η has inconsistent units: THz in `dos.in`, VASP frequency units in `surf.in` and `surfe.in`
-   (1 unit = 15.633 THz).
-5. An eigenvalue exactly zero prints a NaN frequency (the `|e|/e` factor).
-6. Mode 4 is a threshold scan along the path; confirm its points with mode 5 or 15.
-7. Modes 18 and 19 are not implemented.
-8. `surf.dat` and `surfe.dat` print each column as `f12.6`: a value of 1000 or more in magnitude
-   with a minus sign (seen in column 5, ρ_surf − ρ_bulk, at sharp peaks) fills the field and runs
-   into the previous column, so whitespace-separated readers (gnuplot included) misread that row.
-   Read those files as fixed-width 12-character columns.
