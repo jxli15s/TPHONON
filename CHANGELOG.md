@@ -5,6 +5,11 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+## v4.1.2 — 2026-12-06
+
+PATCH. Verified: `make test` 13 passed, 0 failed, 0 skipped (Apple M1, gfortran 15.2.0,
+Accelerate); also with OpenBLAS. Outputs of all earlier scenarios byte-identical to `v4.1.1`.
+
 ### Fixed
 
 - The eigensolver wrappers passed LAPACK a larger workspace than they had allocated: every
