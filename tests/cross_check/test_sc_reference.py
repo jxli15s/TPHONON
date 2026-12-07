@@ -89,6 +89,14 @@ def test_sc_slab(exe):
     return report(err, reference, nan)
 
 
+def test_sc_thick_slab(exe):
+    """Mode 9, 60 layers (180 bands): reproducer for the LAPACK workspace overflow
+    (changes/2026-12-06_lapack-workspace.md)."""
+    data = run_output(exe, "sc_m9_thick", "surfband.dat")
+    reference = np.array([slab_reference(q, 60, "sc") for q in path(SURFACE_PATH, 51)]).T
+    err, nan = compare(data[:, 1].reshape(180, -1), reference)
+    return report(err, reference, nan)
+
 def test_sc2_slab(exe):
     """Mode 9, 6 layers, couplings two layers apart (changes/2026-12-06_principal-layers.md)."""
     data = run_output(exe, "sc2_m9", "surfband.dat")
