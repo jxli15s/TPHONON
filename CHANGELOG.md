@@ -5,6 +5,14 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+### Added
+
+- A tellurium example (`examples/te/`, docs page "Example: tellurium"): bulk bands, Weyl-point
+  chirality from Wilson loops, and the (0001) surface spectrum along a closed loop around Γ̄ and at
+  one frequency. The Te force constants are not
+  distributed, so its figures are stored in `docs/assets/te/` instead of being rebuilt by
+  `make docs`.
+
 ### Changed
 
 - The graphene example shows both terminations of the same edge direction: zigzag (atom B written

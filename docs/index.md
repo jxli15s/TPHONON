@@ -53,7 +53,8 @@ make install    # copies the executable to ~/bin/TPHONON (PREFIX=... to change)
     ```
 
 The [graphene example](implementation/example-graphene.md) goes through complete runs, from the
-inputs to the figures.
+inputs to the figures. The [tellurium example](implementation/example-te.md) follows the Weyl
+points of a chiral crystal from the bulk bands and their Wilson loops to the (0001) surface.
 
 ## Citing TPHONON
 

@@ -42,6 +42,7 @@ nav:
   - Home: index.md
   - Usage: implementation/usage.md
   - "Example: graphene": implementation/example-graphene.md
+  - "Example: tellurium": implementation/example-te.md
   - Papers: refs/references.md
   - Source map: implementation/architecture.md
   - Changelog: https://github.com/jxli15s/TPHONON/blob/main/CHANGELOG.md
