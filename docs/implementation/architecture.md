@@ -42,3 +42,15 @@ them is a candidate for a later interface change; it is not part of the layout m
   gfortran cannot link `-lSystem` or `-llapack`. `-llapack -lblas` then resolve to Accelerate;
   OpenBLAS works too: `make LIBS="-L/opt/homebrew/opt/openblas/lib -lopenblas"`.
 - Bounds checking for debugging: `make clean && make FFLAGS="-O0 -g -fcheck=bounds"`.
+
+## Documentation site
+
+The site at https://jxli15s.github.io/TPHONON/ is built with MkDocs (Material theme) from the pages
+in `docs/`, configured by `mkdocs.yml`. `make docs` runs the graphene examples
+(`examples/graphene/run.sh`), draws their figures into `docs/assets/graphene/` with
+`examples/graphene/plot.py`, and builds the site into `site/`; both outputs are ignored by Git, so
+the figures always come from the current code. The GitHub Actions workflow
+`.github/workflows/docs.yml` does the same on Linux (gfortran, reference LAPACK) on every push to
+`main`, runs `make test` first, and deploys the result to GitHub Pages. `docs/index.md` (the landing
+page) and `docs/assets/` sit at the top of `docs/` because MkDocs requires them there.
+

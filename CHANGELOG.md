@@ -5,6 +5,13 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+### Added
+
+- Documentation website, https://jxli15s.github.io/TPHONON/, built by `make docs` and deployed by
+  `.github/workflows/docs.yml`.
+- `examples/graphene/` now runs the phonon bands and DOS (mode 3), a 20-layer ribbon (mode 9) and
+  the edge spectral density (mode 8), and `plot.py` draws their figures.
+
 ## v4.1.1 — 2026-12-06
 
 First public release. PATCH: no change to the computation (the executable differs from `v4.1.0`
