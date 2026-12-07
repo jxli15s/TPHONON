@@ -1,14 +1,16 @@
 # Monolayer graphene example
 
-Bulk phonon bands along Γ–K–M–Γ (mode 1) and the surface DOS of the (100) edge along Γ–M–Γ
-(mode 8), from the monolayer-graphene inputs in `tests/fixtures/graphene/` (provenance in their
-`SOURCE.md`).
+Phonon bands and DOS (mode 3), the bands of a ribbon with zigzag edges (mode 9) and the spectral
+density of its semi-infinite edge (mode 8), from the inputs in `tests/fixtures/graphene/`
+(provenance in their `SOURCE.md`).
 
 ```bash
 make
-examples/graphene/run.sh /tmp/graphene_example
-cd /tmp/graphene_example && gnuplot plotband.gnu plotsurf.gnu
+examples/graphene/run.sh /tmp/graphene
+python3 examples/graphene/plot.py /tmp/graphene /tmp/graphene/figures
 ```
 
-The Dirac point between bands 4 and 5 at K (about 37.05 THz) and the edge states that leave it are
-the subject of Phys. Rev. B 101, 081403(R) (2020); see `docs/refs/references.md`.
+`run.sh` writes `bands_dos/`, `slab/` and `edge/` under the output directory; `plot.py` draws
+`graphene_bands_dos.png` and `graphene_slab_edge.png`. The walk-through with the figures and their
+interpretation is `docs/implementation/example-graphene.md`, published at
+https://jxli15s.github.io/TPHONON/implementation/example-graphene/.

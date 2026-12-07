@@ -10,3 +10,6 @@
 .DS_Store
 .*.swp
 __pycache__/
+# generated documentation site and its figures (make docs)
+/site/
+/docs/assets/graphene/

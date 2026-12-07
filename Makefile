@@ -1,5 +1,6 @@
 # TPHONON build. `make` builds build/TPHONON; `make install` copies it to $(PREFIX)/bin;
-# `make test` runs the full test suite; `make clean` removes build/.
+# `make test` runs the full test suite; `make docs` builds the documentation site;
+# `make clean` removes build/.
 
 ifeq ($(origin FC),default)
   FC := gfortran
@@ -23,7 +24,7 @@ MODULES := const utilities chemical vector solver algebra pal green fc kpt \
            poscar bz setup dynmat surf band berry density chirality
 OBJS    := $(MODULES:%=$(BUILD)/%.o) $(BUILD)/main.o
 
-.PHONY: all install test clean
+.PHONY: all install test docs clean
 
 all: $(EXE)
 
@@ -42,6 +43,13 @@ install: $(EXE)
 
 test: $(EXE)
 	$(PYTHON) tests/run_tests.py --exe $(EXE)
+
+# Documentation site: run the graphene examples, draw their figures, build the site into site/
+# (needs mkdocs-material and matplotlib).
+docs: $(EXE)
+	examples/graphene/run.sh $(BUILD)/example-graphene $(abspath $(EXE))
+	$(PYTHON) examples/graphene/plot.py $(BUILD)/example-graphene docs/assets/graphene
+	mkdocs build --strict
 
 clean:
 	rm -rf $(BUILD)

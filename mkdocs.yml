@@ -1,0 +1,47 @@
+site_name: TPHONON
+site_description: Topological analysis of phonons from first-principles force constants
+site_url: https://jxli15s.github.io/TPHONON/
+repo_url: https://github.com/jxli15s/TPHONON
+repo_name: jxli15s/TPHONON
+edit_uri: ""
+copyright: "© 2017–2026 Jiangxu Li and Qing Xie · MIT License"
+
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Usage: implementation/usage.md
+  - "Example: graphene": implementation/example-graphene.md
+  - Papers: refs/references.md
+  - Source map: implementation/architecture.md
+  - Changelog: https://github.com/jxli15s/TPHONON/blob/main/CHANGELOG.md

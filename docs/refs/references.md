@@ -1,5 +1,18 @@
 # References and related research projects
 
+## How to cite
+
+If you use TPHONON in published work, please cite:
+
+- J. Li, Q. Xie, S. Ullah, R. Li, H. Ma, D. Z. Li, Y. Y. Li, and X.-Q. Chen, Coexistent
+  three-component and two-component Weyl phonons in TiS, ZrSe, and HfTe, Phys. Rev. B **97**, 054305
+  (2018).
+- J. Li, J. Liu, S. A. Baronett, M. Liu, L. Wang, R. Li, Y. Chen, D. Z. Li, Q. Zhu, and X.-Q. Chen,
+  Computation and data driven discovery of topological phononic materials, Nat. Commun. **12**, 1204
+  (2021).
+
+and mention the code: TPHONON, https://github.com/jxli15s/TPHONON.
+
 ## Methods
 
 - phonopy force constants: A. Togo and I. Tanaka, Scr. Mater. **108**, 1 (2015).
