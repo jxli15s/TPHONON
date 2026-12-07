@@ -1,8 +1,8 @@
 # Example: monolayer graphene
 
 Complete calculations on monolayer graphene: the bulk phonon bands and density of states, and the
-phonons of ribbons together with the states on their edges, for a zigzag and an armchair edge. Every number and figure on this page
-is produced by the scripts in
+phonons of ribbons together with the states on their edges, for the two ways of cutting the edge
+(zigzag and bearded). Every number and figure on this page is produced by the scripts in
 [`examples/graphene/`](https://github.com/jxli15s/TPHONON/tree/main/examples/graphene) each time
 the site is built.
 
@@ -24,7 +24,7 @@ To reproduce everything on this page:
 
 ```bash
 make
-examples/graphene/run.sh /tmp/graphene                       # runs parts 1-3 (a few minutes)
+examples/graphene/run.sh /tmp/graphene                       # runs parts 1 and 2 (1-2 minutes)
 python3 examples/graphene/plot.py /tmp/graphene /tmp/graphene/figures
 ```
 
@@ -52,10 +52,10 @@ fourth and fifth branches meet at 37.05 THz: a Dirac point. (The path passes K a
 phase of π; mode 17 computes it, and the test suite checks it. The DOS is per primitive cell, so
 it integrates to the six modes of the cell.
 
-## 2. A ribbon and its edge states
+## 2. Ribbons and their edge states
 
 `SURFACE` turns the crystal so that the edge runs along a2, the stacking direction is a1, and c
-(vacuum) completes the frame. This is a zigzag edge: the K points of the bulk project onto the edge
+(vacuum) completes the frame. Along this direction the K points of the bulk project onto the edge
 at one third of its reciprocal vector, marked K̄ below. `KPATH2D` runs along the edge, Γ̄–M̄–Γ̄,
 with 101 points per segment:
 
@@ -65,14 +65,38 @@ with 101 points per segment:
 1 0 0
 ```
 
-The force constants of this cell reach four unit layers along a1; TPHONON finds this itself and
-prints it ("Couplings reach 4 unit layer(s)").
+### How the edge is cut
 
-**Ribbon (mode 9).** The slab bands of a ribbon 20 unit layers wide, with the left edge as
-reference:
+TPHONON builds ribbons and semi-infinite sheets from whole unit cells, exactly as `POSCAR` writes
+them, so the choice of which atoms share a cell decides how the edge is terminated. Choosing the
+left or the right end (option 1 or 2 at the prompt) does not change it: graphene's inversion
+symmetry maps one end onto the other, and both give identical spectra.
+
+- With atom B at (2/3, 1/3), as in the fixture's `POSCAR`, every edge atom keeps one bond: a
+  **bearded** (Klein) edge, on both ends.
+- With the same atom written one cell over, at (−1/3, 1/3), every edge atom keeps two bonds: a
+  **zigzag** edge, on both ends. The bulk does not change; the bulk bands agree to 1e-10 THz.
+
+```text title="POSCAR for the zigzag edge (last line changed)"
+graphene
+1.0
+        2.4595999718         0.0000000000         0.0000000000
+       -1.2297999859         2.1300760587         0.0000000000
+        0.0000000000         0.0000000000        12.0000000000
+    C
+    2
+Direct
+     0.000000000         0.000000000         0.500000000
+    -0.333329976         0.333330005         0.500000000
+```
+
+The force constants reach 3 unit layers along a1 for the zigzag cut and 4 for the bearded cut;
+TPHONON finds this itself and prints it ("Couplings reach 3 unit layer(s)").
+
+**Ribbon (mode 9).** The slab bands of a ribbon 20 unit layers wide:
 
 ```bash
-printf '9\n1\n20\n' | TPHONON      # left edge, 20 unit layers -> surfband.dat (120 bands)
+printf '9\n1\n20\n' | TPHONON      # left end, 20 unit layers -> surfband.dat (120 bands)
 ```
 
 **Semi-infinite edge (mode 8).** The surface Green's function gives the spectral density of the
@@ -85,45 +109,27 @@ frequency grid go in `surf.in`:
 ```
 
 ```bash
-printf '8\n1\n' | TPHONON          # left edge -> surf.dat
+printf '8\n1\n' | TPHONON          # left end -> surf.dat
 ```
 
-![Phonon bands of a graphene ribbon and spectral density of the edge](../assets/graphene/graphene_slab_edge.png)
+### Zigzag edge
+
+![Phonon bands of a zigzag graphene ribbon and spectral density of the zigzag edge](../assets/graphene/graphene_zigzag_edge.png)
 
 On the right, the bulk continuum appears in orange; black areas have almost no states on the
-edge. The bright lines are states localized at the edge. One leaves the projected Dirac points K̄
-near 37 THz and runs towards Γ̄ at about 32 THz. Another runs across the zone near 16–17 THz. The
-ribbon on the left shows the same states as bands inside the gaps of the bulk continuum, with
-finite-size splittings.
+edge, and bright lines are states localized at the edge. The zigzag edge puts its edge states
+inside the gaps of the projected bulk spectrum: near 16.5 THz in the gap between K̄ and M̄ around
+14–18 THz, near 30.5 THz in the gap around M̄ at 26–33 THz, and near 37–40 THz in the gaps between
+Γ̄ and K̄. The ribbon on the left shows them as flat bands inside the gaps.
 
-## 3. The other direction: an armchair edge
+### Bearded edge
 
-The two ends of the zigzag ribbon are equivalent: graphene's inversion symmetry maps one onto the
-other, and TPHONON gives identical spectra for the left and the right edge (option 1 or 2 at the
-prompt). To find edge states in other gaps, turn the edge instead. Along a1 − a2 the edge is
-armchair; with a2 as the stacking vector, `SURFACE` stays unimodular (|det U| = 1), as TPHONON
-requires:
+![Phonon bands of a bearded graphene ribbon and spectral density of the bearded edge](../assets/graphene/graphene_bearded_edge.png)
 
-```text title="SURFACE"
-1 -1 0
-0 0 1
-0 1 0
-```
-
-`KPATH2D` runs Γ̄–X̄–Γ̄ with 101 points per segment. Both bulk K points project onto Γ̄ for this
-edge. Because the stacking vector is oblique to the edge, each unit layer is thinner, and the force
-constants reach 6 unit layers. The commands are those of part 2, with 301 frequencies in `surf.in`:
-
-```bash
-printf '9\n1\n20\n' | TPHONON      # armchair ribbon, 20 unit layers -> surfband.dat
-printf '8\n1\n' | TPHONON          # semi-infinite armchair edge -> surf.dat
-```
-
-![Phonon bands of an armchair graphene ribbon and spectral density of the armchair edge](../assets/graphene/graphene_armchair.png)
-
-The armchair edge opens a narrow gap in the projected bulk spectrum, the black arc between about
-37.5 and 41 THz around X̄, and an edge state runs inside it near 40 THz. A second bright edge band
-follows below it near 35–36 THz, and a flat edge band crosses the whole zone near 16 THz.
+The bearded edge puts its edge states on the other side of K̄. One leaves K̄ near 37 THz and runs
+towards Γ̄ at about 32 THz, outside the gap; another runs from Γ̄ to K̄ near 16–17 THz. The gaps
+between K̄ and M̄ stay empty. The two cuts are complementary, like the electronic edge states of
+zigzag and bearded graphene edges.
 
 To draw the same data with gnuplot instead, run the `plotband.gnu`, `plotsurfband.gnu` and
 `plotsurf.gnu` scripts that TPHONON writes beside each output.

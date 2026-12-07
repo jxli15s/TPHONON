@@ -7,9 +7,11 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ### Changed
 
-- The graphene example adds an armchair ribbon and edge (`examples/graphene/`, third figure on the
-  website); the usage page no longer has a "Known limitations" section, and the WannierTools entry
-  is removed from the references.
+- The graphene example shows both terminations of the same edge direction: zigzag (atom B written
+  one cell over) and bearded (the fixture's `POSCAR`), whose edge states lie in complementary parts
+  of the edge Brillouin zone. The edge previously described as zigzag was the bearded one. The
+  usage page no longer has a "Known limitations" section, and the WannierTools entry is removed
+  from the references.
 
 ## v4.1.2 — 2026-12-06
 

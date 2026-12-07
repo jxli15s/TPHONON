@@ -1,9 +1,10 @@
 #!/bin/sh
 # Monolayer graphene examples (walk-through: docs/implementation/example-graphene.md).
-#   bands_dos/  mode 3: phonon bands along Gamma-K-M-Gamma and the phonon DOS
-#   slab/       mode 9: bands of a ribbon of 20 unit layers with (100) edges
-#   edge/       mode 8: DOS of the semi-infinite (100) edge from the surface Green's function
-#   arm_slab/, arm_edge/: the same for an armchair edge (edge along a1-a2, stacking along a2)
+#   bands_dos/                    mode 3: phonon bands along Gamma-K-M-Gamma and the phonon DOS
+#   zigzag_slab/, zigzag_edge/    mode 9 ribbon (20 unit layers) and mode 8 semi-infinite edge,
+#                                 zigzag termination: atom B written at (-1/3, 1/3)
+#   bearded_slab/, bearded_edge/  the same edge direction with the POSCAR as given (B at (2/3, 1/3)),
+#                                 which terminates both ends as bearded (Klein) edges
 # Usage: examples/graphene/run.sh <output directory> [TPHONON executable]
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -13,34 +14,31 @@ if [ -z "$out" ]; then
     echo "usage: $0 <output directory> [TPHONON executable]" >&2
     exit 1
 fi
-for case in bands_dos slab edge arm_slab arm_edge; do
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+for case in bands_dos zigzag_slab zigzag_edge bearded_slab bearded_edge; do
     mkdir -p "$out/$case"
     for f in POSCAR SPOSCAR FORCE_CONSTANTS KPATH3D KPATH2D SURFACE; do
         cp "$root/tests/fixtures/graphene/$f" "$out/$case/"
     done
 done
-for case in arm_slab arm_edge; do
-    printf '1 -1 0\n0 0 1\n0 1 0\n' > "$out/$case/SURFACE"
-    printf 'k-path along the armchair edge\n101\nG 0.0 0.0\nX 0.5 0.0\nX 0.5 0.0\nG 0.0 0.0\n' \
-        > "$out/$case/KPATH2D"
+# Zigzag termination: the same atom B, one cell over (-a1). The bulk is unchanged; the unit layers,
+# and therefore the edges, are cut differently.
+for case in zigzag_slab zigzag_edge; do
+    awk 'NR == 10 { printf "%16.9f%20.9f%20.9f\n", $1 - 1, $2, $3; next } { print }' \
+        "$root/tests/fixtures/graphene/POSCAR" > "$out/$case/POSCAR"
 done
 
 cd "$out/bands_dos"
 printf '48 48 1\n0.25\n1201\n' > dos.in          # k mesh / Lorentzian width (THz) / points
-printf '3\n' | "$exe" > run.log
+printf '3\n' | "$exe" > run.log 2>&1
 
-cd ../slab
-printf '9\n1\n20\n' | "$exe" > run.log           # left edge, 20 unit layers
+for term in zigzag bearded; do
+    cd "$out/${term}_slab"
+    printf '9\n1\n20\n' | "$exe" > run.log 2>&1       # left end, 20 unit layers
+    cd "$out/${term}_edge"
+    printf '1e-4 1e-12\n401 0.1 50\n' > surf.in   # eta tol / frequencies from 0.1 to 50 THz
+    printf '8\n1\n' | "$exe" > run.log 2>&1            # left end (the right end is identical by symmetry)
+done
 
-cd ../edge
-printf '1e-4 1e-12\n401 0.1 50\n' > surf.in       # eta tol / frequencies from 0.1 to 50 THz
-printf '8\n1\n' | "$exe" > run.log                # left edge
-
-cd ../arm_slab
-printf '9\n1\n20\n' | "$exe" > run.log           # left edge, 20 unit layers
-
-cd ../arm_edge
-printf '1e-4 1e-12\n301 0.1 50\n' > surf.in
-printf '8\n1\n' | "$exe" > run.log                # left edge
-
-echo "outputs in $out: bands_dos, slab, edge, arm_slab, arm_edge"
+echo "outputs in $out: bands_dos, zigzag_slab, zigzag_edge, bearded_slab, bearded_edge"

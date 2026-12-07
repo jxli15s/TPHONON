@@ -6,11 +6,11 @@ crossings: Weyl points, nodal lines and Dirac points, their Berry curvature and 
 surface and edge states that they produce. It is written in Fortran 90 with LAPACK and was
 developed by Jiangxu Li and Qing Xie (formerly Xphonon, 2017–2019).
 
-![Monolayer graphene: phonon bands of a ribbon and the edge spectral density](assets/graphene/graphene_slab_edge.png)
+![Monolayer graphene: phonon bands of a zigzag ribbon and the edge spectral density](assets/graphene/graphene_zigzag_edge.png)
 
-*Monolayer graphene: the phonon bands of a ribbon (left) and the spectral density of the
-semi-infinite edge (right), where edge states appear as bright lines. See the
-[graphene example](implementation/example-graphene.md).*
+*Monolayer graphene: the phonon bands of a zigzag ribbon (left) and the spectral density of the
+semi-infinite zigzag edge (right), where edge states appear as bright lines inside the gaps. See
+the [graphene example](implementation/example-graphene.md).*
 
 ## What it computes
 

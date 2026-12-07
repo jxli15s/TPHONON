@@ -2,8 +2,8 @@
 
     python3 examples/graphene/plot.py <run.sh output directory> <figure directory>
 
-Writes graphene_bands_dos.png (mode 3), graphene_slab_edge.png (zigzag ribbon and edge, modes 9
-and 8) and graphene_armchair.png (armchair ribbon and edge).
+Writes graphene_bands_dos.png (mode 3), graphene_zigzag_edge.png and graphene_bearded_edge.png
+(ribbon and semi-infinite edge, modes 9 and 8, for the two terminations of the same edge).
 """
 import sys
 from pathlib import Path
@@ -87,8 +87,8 @@ def slab_edge(slab, edge, out, filename, edge_name, kbar_on_path):
     s = np.genfromtxt(edge / "surf.dat", delimiter=[12] * 5)
     s = s[~np.isnan(s[:, 0])].reshape(nkpt * nline, ne, 5)
     xs, ws, ln_edge = s[:, 0, 0], s[0, :, 1], s[:, :, 2]
-    # Zigzag edge: the bulk K points project to k = 1/3 of the edge reciprocal vector (K bar).
-    # Armchair edge: they project to Gamma bar, so no extra marks.
+    # Along this edge direction the bulk K points project to k = 1/3 of the edge reciprocal
+    # vector (K bar).
     kbar = []
     if kbar_on_path:
         seg1, seg2 = x[:nkpt], x[nkpt:2 * nkpt]
@@ -123,8 +123,10 @@ def main():
     run, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     bands_dos(run / "bands_dos", out)
-    slab_edge(run / "slab", run / "edge", out, "graphene_slab_edge.png", "Zigzag", True)
-    slab_edge(run / "arm_slab", run / "arm_edge", out, "graphene_armchair.png", "Armchair", False)
+    slab_edge(run / "zigzag_slab", run / "zigzag_edge", out, "graphene_zigzag_edge.png", "Zigzag",
+              True)
+    slab_edge(run / "bearded_slab", run / "bearded_edge", out, "graphene_bearded_edge.png",
+              "Bearded", True)
     print(f"figures in {out}")
 
 
