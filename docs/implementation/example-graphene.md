@@ -24,7 +24,7 @@ To reproduce everything on this page:
 
 ```bash
 make
-examples/graphene/run.sh /tmp/graphene                       # runs parts 1 and 2 (1-2 minutes)
+examples/graphene/run.sh /tmp/graphene                       # runs parts 1 and 2 (about 5 minutes)
 python3 examples/graphene/plot.py /tmp/graphene /tmp/graphene/figures
 ```
 
@@ -58,8 +58,8 @@ it integrates to the six modes of the cell.
 
 `SURFACE` turns the crystal so that the edge runs along a2, the stacking direction is a1, and c
 (vacuum) completes the frame. Along this direction the K points of the bulk project onto the edge
-at one third of its reciprocal vector, marked K̄ below. `KPATH2D` runs along the edge, Γ̄–M̄–Γ̄,
-with 101 points per segment:
+at one third of its reciprocal vector, marked K̄ below. `KPATH2D` runs along the edge, Γ̄–M̄–Γ̄;
+the example uses 201 points per segment:
 
 ```text title="SURFACE"
 0 1 0
@@ -103,11 +103,12 @@ printf '9\n1\n20\n' | TPHONON      # left end, 20 unit layers -> surfband.dat (1
 
 **Semi-infinite edge (mode 8).** The surface Green's function gives the spectral density of the
 outermost unit layer of a semi-infinite sheet. The broadening η, the convergence threshold and the
-frequency grid go in `surf.in`:
+frequency grid go in `surf.in`. η is in VASP frequency units (2e-3 ≈ 0.03 THz); keep it comparable
+to the spacing of the frequency grid (here 0.06 THz), or sharp edge states appear as dotted lines:
 
 ```text title="surf.in"
-1e-4 1e-12
-401 0.1 50
+2e-3 1e-12
+801 0.1 50
 ```
 
 ```bash

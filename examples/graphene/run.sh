@@ -28,17 +28,23 @@ for case in zigzag_slab zigzag_edge; do
     awk 'NR == 10 { printf "%16.9f%20.9f%20.9f\n", $1 - 1, $2, $3; next } { print }' \
         "$root/tests/fixtures/graphene/POSCAR" > "$out/$case/POSCAR"
 done
+# Edge path Gamma-M-Gamma with 201 points per segment
+for case in zigzag_slab zigzag_edge bearded_slab bearded_edge; do
+    printf 'k-path along the edge\n201\nG 0.0 0.0\nM 0.5 0.0\nM 0.5 0.0\nG 0.0 0.0\n' \
+        > "$out/$case/KPATH2D"
+done
 
 cd "$out/bands_dos"
-printf '240 240 1\n0.25\n1201\n' > dos.in         # k mesh / Lorentzian width (THz) / points
+printf '240 240 1\n0.25\n1201\n' > dos.in          # k mesh / Lorentzian width (THz) / points
 printf '3\n' | "$exe" > run.log 2>&1
 
 for term in zigzag bearded; do
     cd "$out/${term}_slab"
-    printf '9\n1\n20\n' | "$exe" > run.log 2>&1       # left end, 20 unit layers
+    printf '9\n1\n20\n' | "$exe" > run.log 2>&1   # left end, 20 unit layers
     cd "$out/${term}_edge"
-    printf '1e-4 1e-12\n401 0.1 50\n' > surf.in   # eta tol / frequencies from 0.1 to 50 THz
-    printf '8\n1\n' | "$exe" > run.log 2>&1            # left end (the right end is identical by symmetry)
+    # eta (VASP units, ~0.03 THz) matched to the 0.06 THz frequency grid, so edge states are lines
+    printf '2e-3 1e-12\n801 0.1 50\n' > surf.in
+    printf '8\n1\n' | "$exe" > run.log 2>&1       # left end (the right end is identical by symmetry)
 done
 
 echo "outputs in $out: bands_dos, zigzag_slab, zigzag_edge, bearded_slab, bearded_edge"

@@ -79,21 +79,22 @@ def bands_dos(run, out):
     plt.close(fig)
 
 
+def kbar_ticks(x, nkpt):
+    """Positions of K bar (k = 1/3 of the edge reciprocal vector) on the two path segments."""
+    seg1, seg2 = x[:nkpt], x[nkpt:2 * nkpt]
+    return [seg1[0] + (1 / 3) / 0.5 * (seg1[-1] - seg1[0]),
+            seg2[0] + (0.5 - 1 / 3) / 0.5 * (seg2[-1] - seg2[0])]
+
+
 def slab_edge(slab, edge, out, filename, edge_name, kbar_on_path):
     nkpt, nline, names = kpath(slab / "KPATH2D", surface=True)
     x, w = band_file(slab / "surfband.dat", nkpt, nline)
+    nke, nle, _ = kpath(edge / "KPATH2D", surface=True)
     ne = int((edge / "surf.in").read_text().split()[2])
     # fixed-width columns: a value of -1000 or below can run into the previous column
     s = np.genfromtxt(edge / "surf.dat", delimiter=[12] * 5)
-    s = s[~np.isnan(s[:, 0])].reshape(nkpt * nline, ne, 5)
+    s = s[~np.isnan(s[:, 0])].reshape(nke * nle, ne, 5)
     xs, ws, ln_edge = s[:, 0, 0], s[0, :, 1], s[:, :, 2]
-    # Along this edge direction the bulk K points project to k = 1/3 of the edge reciprocal
-    # vector (K bar).
-    kbar = []
-    if kbar_on_path:
-        seg1, seg2 = x[:nkpt], x[nkpt:2 * nkpt]
-        kbar = [seg1[0] + (1 / 3) / 0.5 * (seg1[-1] - seg1[0]),
-                seg2[0] + (0.5 - 1 / 3) / 0.5 * (seg2[-1] - seg2[0])]
 
     fig, (ax, ae) = plt.subplots(1, 2, sharey=True, figsize=(8.4, 4.0),
                                  gridspec_kw={"wspace": 0.06})
@@ -105,13 +106,15 @@ def slab_edge(slab, edge, out, filename, edge_name, kbar_on_path):
                  loc="left")
     m = ae.pcolormesh(xs, ws, ln_edge.T, cmap="magma", vmin=-4, vmax=4, shading="auto",
                       rasterized=True)
-    path_axis(ae, xs, nkpt, nline, names)
+    path_axis(ae, xs, nke, nle, names)
     ae.set_title(f"Semi-infinite {edge_name.lower()} edge (mode 8)", color=INK, fontsize=10,
                  loc="left")
     cb = fig.colorbar(m, ax=ae, pad=0.02)
     cb.set_label("ln ρ$_{\\mathrm{edge}}$ (outermost unit layer)")
-    for a, xx in ((ax, x), (ae, xs)):
-        ticks = [xx[l * nkpt] for l in range(nline)] + [xx[-1]]
+    # Along this edge direction the bulk K points project to K bar.
+    for a, xx, nk, nl in ((ax, x, nkpt, nline), (ae, xs, nke, nle)):
+        ticks = [xx[l * nk] for l in range(nl)] + [xx[-1]]
+        kbar = kbar_ticks(xx, nk) if kbar_on_path else []
         a.set_xticks(ticks + kbar, names + ["$\\bar{\\mathrm{K}}$"] * len(kbar))
         for kb in kbar:
             a.axvline(kb, color=MUTED if a is ax else "white", lw=0.8, ls=(0, (4, 3)), zorder=2)
