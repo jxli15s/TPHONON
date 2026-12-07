@@ -5,6 +5,17 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+## v4.1.1 — 2026-12-06
+
+First public release. PATCH: no change to the computation (the executable differs from `v4.1.0`
+only in the version printed by the startup banner). Verified: `make test` 12 passed, 0 failed,
+0 skipped (Apple M1, gfortran 15.2.0, Accelerate).
+
+### Changed
+
+- Released under the MIT license (`LICENSE`).
+- The author line of every source header reads "Jiangxu Li & Qing Xie".
+
 ## v4.1.0 — 2026-12-06
 
 MINOR: surface results change for every system whose force constants reach beyond one unit layer

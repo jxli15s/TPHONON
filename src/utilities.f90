@@ -1,7 +1,7 @@
 !######################################################################
 ! Module : utilities
 ! Version: v3.2
-! Author : Q. Xie & J. X. Li
+! Author : Jiangxu Li & Qing Xie
 ! Date   : 2019-08-21
 ! Content: Some useful functions
 !######################################################################
@@ -33,7 +33,7 @@ end subroutine
 !
 subroutine sayHi
 write(*,"(a)") "*****************************************************"
-write(*,"(a)") "             Welcome to TPHONON v4.1.0"
+write(*,"(a)") "             Welcome to TPHONON v4.1.1"
 write(*,"(a)") "               Jiangxu Li & Qing Xie Aug 22, 2019"
 write(*,"(a)") " /Users/qingxie/Computer/Methods/Phonons/src/v3.2"
 write(*,"(a)") "*****************************************************"

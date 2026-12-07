@@ -33,3 +33,7 @@ A worked example on monolayer graphene: [`examples/graphene/`](examples/graphene
 - [`docs/refs/references.md`](docs/refs/references.md): method references and the group's
   topological-phonon papers.
 - [`CHANGELOG.md`](CHANGELOG.md): versions; [`changes/`](changes/): one record per change.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). © 2017–2026 Jiangxu Li and Qing Xie.

@@ -1,7 +1,7 @@
 !######################################################################
 ! Subroutine: solver
 ! Version: v0.0
-! Author : Q. Xie & J. X. Li
+! Author : Jiangxu Li & Qing Xie
 ! Date   : 2017-08-21
 ! Content: Some solver
 !######################################################################!
