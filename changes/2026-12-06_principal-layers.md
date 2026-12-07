@@ -96,3 +96,8 @@ exactly) was recomputed with `v4.1.0` but not installed: ln ρ_surf changes by u
 0.064), ln ρ_bulk by up to 11.3 (median 0.095); the acoustic edge now reaches 0 at Γ̄. The mode 12
 `surfe.dat` in `DFPT/551/xphonon` is also from the old code.
 
+**Note, 2026-12-06 (later, at the user's request):** the `v4.1.0` mode 8 `surf.dat` is now installed
+in `DFPT/551/xphonon/100` and `slab/fig/surfacestates/bulk`; the June file is kept beside it as
+`surf_v3.2.0_truncated.dat`, and each directory's `surfband_rerun_2026-12-06.txt` describes the run.
+The mode 12 `surfe.dat` in `DFPT/551/xphonon` remains old-code output.
+
