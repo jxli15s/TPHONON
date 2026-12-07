@@ -30,7 +30,7 @@ for case in zigzag_slab zigzag_edge; do
 done
 
 cd "$out/bands_dos"
-printf '48 48 1\n0.25\n1201\n' > dos.in          # k mesh / Lorentzian width (THz) / points
+printf '240 240 1\n0.25\n1201\n' > dos.in         # k mesh / Lorentzian width (THz) / points
 printf '3\n' | "$exe" > run.log 2>&1
 
 for term in zigzag bearded; do

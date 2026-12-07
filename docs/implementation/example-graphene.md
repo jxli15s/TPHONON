@@ -31,10 +31,12 @@ python3 examples/graphene/plot.py /tmp/graphene /tmp/graphene/figures
 ## 1. Phonon bands and density of states
 
 Mode 3 computes the bands along `KPATH3D` and the density of states on a k mesh in one run. The
-mesh, the Lorentzian width (THz) and the number of frequency points go in `dos.in`:
+mesh, the Lorentzian width (THz) and the number of frequency points go in `dos.in`. The mesh has to
+be fine enough that neighbouring k points differ by less than the width in frequency; otherwise the
+individual k points show up as ripples:
 
 ```text title="dos.in"
-48 48 1
+240 240 1
 0.25
 1201
 ```
