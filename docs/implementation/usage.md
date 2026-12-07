@@ -91,6 +91,10 @@ Prompts come in this order: the mode number; for modes 8, 9, 12 and 13 the surfa
    and graphite stacked along a1 from a 5×5×1 supercell reach 4 layers; their slabs showed
    imaginary modes of −2.6 and −3.4 THz). Fixed in v4.1.0; see
    `changes/2026-12-06_principal-layers.md`.
+   **Large eigenproblems before v4.1.2 overflow LAPACK's workspace.** Up to v4.1.1 every
+   diagonalization of more than 151 bands (slabs thicker than about 25 graphene unit layers, bulk
+   cells of more than 50 atoms) wrote past its workspace and usually crashed; the Wilson-loop modes
+   15–17 overflowed on every run. Fixed in v4.1.2; see `changes/2026-12-06_lapack-workspace.md`.
 2. The compact `FORCE_CONSTANTS` format is misread (see Input files).
 3. The \|det U\| check on `SURFACE` is commented out, so a non-unimodular U gives wrong lattice
    vectors in the surface basis.

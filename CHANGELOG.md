@@ -5,6 +5,14 @@ Versions are annotated Git tags `vMAJOR.MINOR.PATCH`. Each entry points to the c
 
 ## Unreleased
 
+### Fixed
+
+- The eigensolver wrappers passed LAPACK a larger workspace than they had allocated: every
+  diagonalization of more than 151 bands crashed or corrupted memory (thick slabs, cells of more
+  than 50 atoms), and the Wilson-loop modes 15–17 overflowed on every run (crashing about one run in
+  three with OpenBLAS). Affected: every version up to `v4.1.1`. See
+  `changes/2026-12-06_lapack-workspace.md`.
+
 ## v4.1.1 — 2026-12-06
 
 First public release. PATCH: no change to the computation (the executable differs from `v4.1.0`

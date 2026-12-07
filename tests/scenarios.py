@@ -60,6 +60,7 @@ SCENARIOS = {
     "sc_m2": ("sc", "2\n", {"dos.in": "8 8 8\n0.2\n201\n"}, ["dos.dat"]),
     "sc_m8": ("sc", "8\n1\n", {"surf.in": "1e-4 1e-12\n51 0.1 30\n"}, ["surf.dat"]),
     "sc_m9": ("sc", "9\n1\n6\n", {}, ["surfband.dat"]),
+    "sc_m9_thick": ("sc", "9\n1\n60\n", {}, ["surfband.dat"]),  # 180 bands
     # Spring model "sc2", whose couplings reach two layers along a3: surface DOS, slab.
     "sc2_m8": ("sc2", "8\n1\n", {"surf.in": "0.01 1e-12\n5 2 26\n"}, ["surf.dat"]),
     "sc2_m9": ("sc2", "9\n1\n6\n", {}, ["surfband.dat"]),
