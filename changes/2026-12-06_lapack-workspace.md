@@ -4,7 +4,7 @@
 - Found by: running the test suite against OpenBLAS while preparing the Linux documentation build,
   2026-12-06 (mode 17 crashed intermittently)
 - Baseline: v4.1.1 (d1e843e)
-- Status: in progress
+- Status: complete (commit ae1952b)
 
 ## Goal
 
@@ -36,7 +36,14 @@ Fix: query with the same arguments as the computation and allocate `work` to the
 
 ## Results
 
-(filled in after the checks)
+1. **Reproducer: met.** On the baseline with the test added (858aa2c) TPHONON stops with
+   "BLAS error: Parameter lda passed to cblas_zgemv was 0" (a corrupted neighbouring variable), FAIL.
+   With the fix (ae1952b): max |Δλ| = 2.7e-7 THz² over 18360 values, PASS.
+2. **No change where nothing overflowed: met.** 23 scenarios (all except the new thick slab), 26
+   output files, byte-identical between `v4.1.1` and ae1952b (Accelerate, Apple M1, gfortran 15.2.0).
+3. **Other LAPACK: met.** OpenBLAS build of ae1952b: `make test` 12 passed, 1 skipped (the Git
+   check, run from a `git archive` export); mode 17 20 runs, 0 crashes; 60 and 100 layers
+   2.7e-7 THz². Accelerate, 100 layers (300 bands): 2.7e-7 THz².
 
 ## Affected downstream
 
