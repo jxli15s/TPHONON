@@ -1,7 +1,7 @@
 # Example: monolayer graphene
 
-Two complete calculations on monolayer graphene: the bulk phonon bands and density of states, and
-the phonons of a ribbon together with the states on its edge. Every number and figure on this page
+Complete calculations on monolayer graphene: the bulk phonon bands and density of states, and the
+phonons of ribbons together with the states on their edges, for a zigzag and an armchair edge. Every number and figure on this page
 is produced by the scripts in
 [`examples/graphene/`](https://github.com/jxli15s/TPHONON/tree/main/examples/graphene) each time
 the site is built.
@@ -24,7 +24,7 @@ To reproduce everything on this page:
 
 ```bash
 make
-examples/graphene/run.sh /tmp/graphene                       # runs parts 1 and 2 (about a minute)
+examples/graphene/run.sh /tmp/graphene                       # runs parts 1-3 (a few minutes)
 python3 examples/graphene/plot.py /tmp/graphene /tmp/graphene/figures
 ```
 
@@ -95,6 +95,35 @@ edge. The bright lines are states localized at the edge. One leaves the projecte
 near 37 THz and runs towards Γ̄ at about 32 THz. Another runs across the zone near 16–17 THz. The
 ribbon on the left shows the same states as bands inside the gaps of the bulk continuum, with
 finite-size splittings.
+
+## 3. The other direction: an armchair edge
+
+The two ends of the zigzag ribbon are equivalent: graphene's inversion symmetry maps one onto the
+other, and TPHONON gives identical spectra for the left and the right edge (option 1 or 2 at the
+prompt). To find edge states in other gaps, turn the edge instead. Along a1 − a2 the edge is
+armchair; with a2 as the stacking vector, `SURFACE` stays unimodular (|det U| = 1), as TPHONON
+requires:
+
+```text title="SURFACE"
+1 -1 0
+0 0 1
+0 1 0
+```
+
+`KPATH2D` runs Γ̄–X̄–Γ̄ with 101 points per segment. Both bulk K points project onto Γ̄ for this
+edge. Because the stacking vector is oblique to the edge, each unit layer is thinner, and the force
+constants reach 6 unit layers. The commands are those of part 2, with 301 frequencies in `surf.in`:
+
+```bash
+printf '9\n1\n20\n' | TPHONON      # armchair ribbon, 20 unit layers -> surfband.dat
+printf '8\n1\n' | TPHONON          # semi-infinite armchair edge -> surf.dat
+```
+
+![Phonon bands of an armchair graphene ribbon and spectral density of the armchair edge](../assets/graphene/graphene_armchair.png)
+
+The armchair edge opens a narrow gap in the projected bulk spectrum, the black arc between about
+37.5 and 41 THz around X̄, and an edge state runs inside it near 40 THz. A second bright edge band
+follows below it near 35–36 THz, and a flat edge band crosses the whole zone near 16 THz.
 
 To draw the same data with gnuplot instead, run the `plotband.gnu`, `plotsurfband.gnu` and
 `plotsurf.gnu` scripts that TPHONON writes beside each output.

@@ -19,8 +19,6 @@ and mention the code: TPHONON, https://github.com/jxli15s/TPHONON.
 - Surface Green's function: M. P. Lopez Sancho, J. M. Lopez Sancho, J. M. L. Sancho, and J. Rubio,
   J. Phys. F: Met. Phys. **15**, 851 (1985); J. Henk and W. Schattke, Comput. Phys. Commun. **77**,
   69 (1993).
-- Surface setup and the `SURFACE` convention: Q. Wu, S. Zhang, H.-F. Song, M. Troyer, and
-  A. A. Soluyanov, Comput. Phys. Commun. **224**, 405 (2018) (WannierTools).
 - Wilson loop / Wannier charge centres: R. Yu, X.-L. Qi, A. Bernevig, Z. Fang, and X. Dai,
   Phys. Rev. B **84**, 075119 (2011).
 
