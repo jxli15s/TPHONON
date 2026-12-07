@@ -99,5 +99,12 @@ exactly) was recomputed with `v4.1.0` but not installed: ln ρ_surf changes by u
 **Note, 2026-12-06 (later, at the user's request):** the `v4.1.0` mode 8 `surf.dat` is now installed
 in `DFPT/551/xphonon/100` and `slab/fig/surfacestates/bulk`; the June file is kept beside it as
 `surf_v3.2.0_truncated.dat`, and each directory's `surfband_rerun_2026-12-06.txt` describes the run.
-The mode 12 `surfe.dat` in `DFPT/551/xphonon` remains old-code output.
+The mode 12 `surfe.dat` in `DFPT/551/xphonon` remains old-code output (see the next note).
+
+**Note, 2026-12-06 (later, at the user's request):** the mode 12 `surfe.dat` in `DFPT/551/xphonon`
+(left surface, 42.558977 THz from its `xpt.dat`, 101 × 101 k grid; `v3.2.0` reproduces the old file
+byte for byte) was replaced by the `v4.1.0` result; the old file is kept as
+`surfe_v3.2.0_truncated.dat`. ln ρ_surf changes by up to 3.1 (median 0.075), ln ρ_bulk by up to 2.5
+(median 0.11); its range widens from 1.65–2.79 to −0.8–3.3, so the `cbrange [1:4]` of that
+directory's `plotsurfe.gnu` clips the new map.
 
